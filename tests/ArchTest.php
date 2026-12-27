@@ -11,7 +11,8 @@ arch('source code only depends on the illuminate packages it requires')
         'Illuminate\Support',
         'collect',
         'tap',
-    ]);
+    ])
+    ->ignoring('Bjuppa\EloquentStateMachine\Tests');
 
 arch('exceptions are logic exceptions')
     ->expect('Bjuppa\EloquentStateMachine\Exceptions')

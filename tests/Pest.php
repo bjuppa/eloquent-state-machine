@@ -13,4 +13,22 @@ use Bjuppa\EloquentStateMachine\Tests\TestCase;
 |
 */
 
-pest()->extend(TestCase::class)->in('Feature');
+pest()->extend(TestCase::class)->in('Feature', 'Unit');
+
+/*
+|--------------------------------------------------------------------------
+| Helpers
+|--------------------------------------------------------------------------
+*/
+
+use Bjuppa\EloquentStateMachine\Tests\Fixtures\Order;
+
+/**
+ * Store an order directly in the given state, without running the state machine.
+ */
+function order(string $state = 'Pending', array $attributes = []): Order
+{
+    new Order; // Boot the model, so its event listeners register with the dispatcher.
+
+    return Order::withoutEvents(fn () => Order::create(['state' => $state, ...$attributes]));
+}
