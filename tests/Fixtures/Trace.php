@@ -2,12 +2,14 @@
 
 namespace Bjuppa\EloquentStateMachine\Tests\Fixtures;
 
+use Closure;
 use RuntimeException;
 
 /**
  * Records what the state machine does, in order, so tests can assert on it.
  *
- * Tests can also make any recorded step throw, to exercise rollback.
+ * Tests can also make any recorded step throw, to exercise rollback,
+ * or run a callback at a step, to observe the database at that point.
  */
 final class Trace
 {
@@ -15,9 +17,15 @@ final class Trace
 
     private static array $failOn = [];
 
+    private static array $callbacks = [];
+
     public static function record(string $step): void
     {
         self::$log[] = $step;
+
+        if (isset(self::$callbacks[$step])) {
+            (self::$callbacks[$step])();
+        }
 
         if (in_array($step, self::$failOn, true)) {
             throw new RuntimeException("Failed on purpose at: {$step}");
@@ -29,9 +37,15 @@ final class Trace
         self::$failOn[] = $step;
     }
 
+    public static function on(string $step, Closure $callback): void
+    {
+        self::$callbacks[$step] = $callback;
+    }
+
     public static function reset(): void
     {
         self::$log = [];
         self::$failOn = [];
+        self::$callbacks = [];
     }
 }

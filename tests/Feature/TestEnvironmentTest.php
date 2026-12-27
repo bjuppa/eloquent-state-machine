@@ -8,6 +8,7 @@ it('boots a laravel application with a database connection', function () {
 });
 
 it('can create tables and roll back transactions', function () {
+    Schema::dropIfExists('probes');
     Schema::create('probes', function ($table) {
         $table->id();
         $table->string('name');
