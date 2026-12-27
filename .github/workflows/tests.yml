@@ -15,13 +15,13 @@ concurrency:
 
 jobs:
   tests:
-    name: PHP ${{ matrix.php }} - Laravel ${{ matrix.laravel }}
+    name: PHP ${{ matrix.stack.php }} - Laravel ${{ matrix.stack.laravel }} - ${{ matrix.db.connection }}
     runs-on: ubuntu-latest
 
     strategy:
       fail-fast: false
       matrix:
-        include:
+        stack:
           # Laravel 11 is still allowed in composer.json, but it is not tested:
           # every laravel/framework 11.x release (needed by Testbench) has
           # unpatched security advisories, so Composer refuses to install it.
@@ -29,14 +29,40 @@ jobs:
           - { php: '8.4', laravel: '12', testbench: '10' }
           - { php: '8.5', laravel: '13', testbench: '11' }
           - { php: '8.6', laravel: '13', testbench: '11' }
+        db:
+          # Row locking is only tested on MySQL, MariaDB and PostgreSQL; SQLite has no row locks.
+          - { connection: sqlite, image: '', port: '', health: '' }
+          - { connection: mysql, image: 'mysql:9.7', port: '3306', health: '--health-cmd="mysqladmin ping -uroot -psecret"' }
+          - { connection: mariadb, image: 'mariadb:12.3', port: '3306', health: '--health-cmd="healthcheck.sh --connect --innodb_initialized"' }
+          - { connection: pgsql, image: 'postgres:19', port: '5432', health: '--health-cmd=pg_isready' }
+
+    services:
+      # Not started for SQLite, where the image is empty.
+      database:
+        image: ${{ matrix.db.image }}
+        env:
+          MYSQL_ROOT_PASSWORD: secret
+          MYSQL_DATABASE: testing
+          MARIADB_ROOT_PASSWORD: secret
+          MARIADB_DATABASE: testing
+          POSTGRES_USER: root
+          POSTGRES_PASSWORD: secret
+          POSTGRES_DB: testing
+        ports:
+          - ${{ matrix.db.port }}:${{ matrix.db.port }}
+        options: >-
+          ${{ matrix.db.health }}
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
 
     steps:
       - uses: actions/checkout@v7
 
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: ${{ matrix.php }}
-          extensions: pdo_sqlite
+          php-version: ${{ matrix.stack.php }}
+          extensions: pdo_sqlite, pdo_mysql, pdo_pgsql
           coverage: none
 
       - name: Get Composer cache directory
@@ -46,18 +72,43 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
-          key: composer-php${{ matrix.php }}-laravel${{ matrix.laravel }}-${{ hashFiles('composer.json') }}
-          restore-keys: composer-php${{ matrix.php }}-laravel${{ matrix.laravel }}-
+          key: composer-php${{ matrix.stack.php }}-laravel${{ matrix.stack.laravel }}-${{ hashFiles('composer.json') }}
+          restore-keys: composer-php${{ matrix.stack.php }}-laravel${{ matrix.stack.laravel }}-
 
       - name: Install dependencies
         run: >
           composer update --prefer-dist --no-interaction --no-progress
-          --with="illuminate/database:^${{ matrix.laravel }}.0"
-          --with="illuminate/support:^${{ matrix.laravel }}.0"
-          --with="orchestra/testbench:^${{ matrix.testbench }}.0"
+          --with="illuminate/database:^${{ matrix.stack.laravel }}.0"
+          --with="illuminate/support:^${{ matrix.stack.laravel }}.0"
+          --with="orchestra/testbench:^${{ matrix.stack.testbench }}.0"
 
       - name: Installed versions
         run: composer show | grep -E '^(laravel/framework|orchestra/testbench|pestphp/pest|phpunit/phpunit) '
 
       - name: Run tests
         run: vendor/bin/pest --ci
+        env:
+          DB_CONNECTION: ${{ matrix.db.connection }}
+          DB_HOST: 127.0.0.1
+          DB_PORT: ${{ matrix.db.port }}
+          DB_DATABASE: ${{ matrix.db.connection == 'sqlite' && ':memory:' || 'testing' }}
+          DB_USERNAME: root
+          DB_PASSWORD: secret
+
+  code-style:
+    name: Code style
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          coverage: none
+
+      - name: Install dependencies
+        run: composer update --prefer-dist --no-interaction --no-progress
+
+      - name: Check code style
+        run: vendor/bin/pint --test
