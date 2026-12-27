@@ -1,0 +1,63 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: PHP ${{ matrix.php }} - Laravel ${{ matrix.laravel }}
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Laravel 11 is still allowed in composer.json, but it is not tested:
+          # every laravel/framework 11.x release (needed by Testbench) has
+          # unpatched security advisories, so Composer refuses to install it.
+          - { php: '8.3', laravel: '12', testbench: '10' }
+          - { php: '8.4', laravel: '12', testbench: '10' }
+          - { php: '8.5', laravel: '13', testbench: '11' }
+          - { php: '8.6', laravel: '13', testbench: '11' }
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: pdo_sqlite
+          coverage: none
+
+      - name: Get Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-php${{ matrix.php }}-laravel${{ matrix.laravel }}-${{ hashFiles('composer.json') }}
+          restore-keys: composer-php${{ matrix.php }}-laravel${{ matrix.laravel }}-
+
+      - name: Install dependencies
+        run: >
+          composer update --prefer-dist --no-interaction --no-progress
+          --with="illuminate/database:^${{ matrix.laravel }}.0"
+          --with="illuminate/support:^${{ matrix.laravel }}.0"
+          --with="orchestra/testbench:^${{ matrix.testbench }}.0"
+
+      - name: Installed versions
+        run: composer show | grep -E '^(laravel/framework|orchestra/testbench|pestphp/pest|phpunit/phpunit) '
+
+      - name: Run tests
+        run: vendor/bin/pest --ci

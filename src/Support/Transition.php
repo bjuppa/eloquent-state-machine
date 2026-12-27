@@ -17,7 +17,7 @@ class Transition
     protected array $exit = [];
     protected array $enter = [];
 
-    public function __construct(State $source, string $to, string $via = null)
+    public function __construct(State $source, string $to, ?string $via = null)
     {
         $this->source = $source;
 

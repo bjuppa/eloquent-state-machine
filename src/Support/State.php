@@ -55,7 +55,7 @@ abstract class State
      * @param $to Classname of the state to transition to.
      * @param $via Optional classname of a common higher superstate to exit up to before entering again.
      */
-    protected function transitionToState(StateEvent $event, string $to, string $via = null): SimpleState
+    protected function transitionToState(StateEvent $event, string $to, ?string $via = null): SimpleState
     {
         return (new Transition($this, $to, $via))->execute($event);
     }

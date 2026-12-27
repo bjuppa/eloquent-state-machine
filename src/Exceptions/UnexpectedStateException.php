@@ -12,7 +12,7 @@ class UnexpectedStateException extends LogicException
 
     public StateEvent $event;
 
-    public function __construct($expected, $actual, StateEvent $event = null)
+    public function __construct($expected, $actual, ?StateEvent $event = null)
     {
         $this->expected = is_string($expected) ? $expected : get_class($expected);
         $this->actual = is_string($actual) ? $actual : get_class($actual);
