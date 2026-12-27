@@ -46,6 +46,6 @@ class Order extends Model implements StateMachineModel
             return $this->makeState(FinalState::class);
         }
 
-        return $this->makeState(__NAMESPACE__ . '\\States\\' . $this->state);
+        return $this->makeState(__NAMESPACE__.'\\States\\'.$this->state);
     }
 }

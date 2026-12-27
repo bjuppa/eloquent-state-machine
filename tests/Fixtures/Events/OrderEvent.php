@@ -18,8 +18,8 @@ abstract class OrderEvent extends StateEvent
 
     protected function actions(): void
     {
-        Trace::record('actions ' . class_basename($this));
+        Trace::record('actions '.class_basename($this));
 
-        $this->deferSideEffect(fn () => Trace::record('side effect ' . class_basename($this)));
+        $this->deferSideEffect(fn () => Trace::record('side effect '.class_basename($this)));
     }
 }

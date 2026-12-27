@@ -2,12 +2,12 @@
 
 namespace Bjuppa\EloquentStateMachine\Support;
 
-use Bjuppa\EloquentStateMachine\StateEvent;
 use Bjuppa\EloquentStateMachine\Exceptions\UnhandledEventException;
 use Bjuppa\EloquentStateMachine\SimpleState;
-use LogicException;
+use Bjuppa\EloquentStateMachine\StateEvent;
 use Illuminate\Database\Eloquent\Model;
 use InvalidArgumentException;
+use LogicException;
 
 abstract class State
 {
@@ -23,7 +23,7 @@ abstract class State
 
     public function defaultEntry(StateEvent $event): SimpleState
     {
-        throw new LogicException(get_class($this) . ' does not support default entry');
+        throw new LogicException(get_class($this).' does not support default entry');
     }
 
     /**
@@ -36,7 +36,7 @@ abstract class State
      *
      * @throws \Throwable
      */
-    protected abstract function handleInternal(StateEvent $event): bool;
+    abstract protected function handleInternal(StateEvent $event): bool;
 
     /**
      * Handle event and transition into another state.
@@ -47,13 +47,13 @@ abstract class State
      *
      * @throws \Throwable
      */
-    protected abstract function handle(StateEvent $event): ?SimpleState;
+    abstract protected function handle(StateEvent $event): ?SimpleState;
 
     /**
      * Transition from the current state to another state.
      *
-     * @param $to Classname of the state to transition to.
-     * @param $via Optional classname of a common higher superstate to exit up to before entering again.
+     * @param  $to  Classname of the state to transition to.
+     * @param  $via  Optional classname of a common higher superstate to exit up to before entering again.
      */
     protected function transitionToState(StateEvent $event, string $to, ?string $via = null): SimpleState
     {
@@ -72,9 +72,9 @@ abstract class State
 
     public function branchContains(string $state): bool
     {
-        if (!is_a($state, State::class, true)) {
+        if (! is_a($state, State::class, true)) {
             throw new InvalidArgumentException(
-                $state . ' is not a ' . State::class
+                $state.' is not a '.State::class
             );
         }
 
@@ -83,9 +83,9 @@ abstract class State
 
     public function make(string $state): State
     {
-        if (!is_a($state, State::class, true)) {
+        if (! is_a($state, State::class, true)) {
             throw new InvalidArgumentException(
-                $state . ' is not a ' . State::class
+                $state.' is not a '.State::class
             );
         }
 
@@ -100,7 +100,7 @@ abstract class State
     protected function dispatchLocal(StateEvent $event): SimpleState
     {
         return tap($this->handle($event), function ($state) use ($event) {
-            if (!$state) {
+            if (! $state) {
                 throw new UnhandledEventException($event);
             }
         });

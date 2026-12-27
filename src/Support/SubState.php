@@ -2,8 +2,10 @@
 
 namespace Bjuppa\EloquentStateMachine\Support;
 
-use Bjuppa\EloquentStateMachine\StateEvent;
+use Bjuppa\EloquentStateMachine\CompositeState;
+use Bjuppa\EloquentStateMachine\RootState;
 use Bjuppa\EloquentStateMachine\SimpleState;
+use Bjuppa\EloquentStateMachine\StateEvent;
 use DomainException;
 use Illuminate\Database\Eloquent\Model;
 
@@ -15,9 +17,10 @@ abstract class SubState extends State
      * Always set this in your substate class.
      *
      * Can be either
-     * @see \Bjuppa\EloquentStateMachine\RootState
+     *
+     * @see RootState
      * or
-     * @see \Bjuppa\EloquentStateMachine\CompositeState
+     * @see CompositeState
      */
     public static string $superStateClass;
 
@@ -30,19 +33,19 @@ abstract class SubState extends State
     {
         parent::__construct($model);
 
-        if (!isset(static::$superStateClass)) {
-            throw new DomainException(get_class($this) . '::$superStateClass must be specified');
+        if (! isset(static::$superStateClass)) {
+            throw new DomainException(get_class($this).'::$superStateClass must be specified');
         }
 
-        if (!is_a(static::$superStateClass, State::class, true)) {
+        if (! is_a(static::$superStateClass, State::class, true)) {
             throw new DomainException(
-                get_class($this) . '::$superStateClass (' . static::$superStateClass . ') must be a ' . State::class
+                get_class($this).'::$superStateClass ('.static::$superStateClass.') must be a '.State::class
             );
         }
 
         if (is_a(static::$superStateClass, SimpleState::class, true)) {
             throw new DomainException(
-                get_class($this) . '::$superStateClass (' . static::$superStateClass . ') must not be a ' . SimpleState::class
+                get_class($this).'::$superStateClass ('.static::$superStateClass.') must not be a '.SimpleState::class
             );
         }
 
@@ -57,7 +60,7 @@ abstract class SubState extends State
      *
      * @throws \Throwable
      */
-    public abstract function entry(StateEvent $event): void;
+    abstract public function entry(StateEvent $event): void;
 
     /**
      * Actions to process when exiting this state.
@@ -67,7 +70,7 @@ abstract class SubState extends State
      *
      * @throws \Throwable
      */
-    public abstract function exit(StateEvent $event): void;
+    abstract public function exit(StateEvent $event): void;
 
     /**
      * Do a recursive transition, exiting the current state and entering it again.
@@ -92,6 +95,7 @@ abstract class SubState extends State
     private function dispatchExternal(StateEvent $event): SimpleState
     {
         $this->exit($event);
+
         return $this->superState->dispatchLocal($event);
     }
 

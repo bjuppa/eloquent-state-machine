@@ -10,6 +10,7 @@ use LogicException;
  *
  * In a handler for the "created" Eloquent event of your model,
  * statically call dispatch on your event class that extends this class.
+ *
  * @see https://laravel.com/docs/eloquent#events-using-closures
  */
 abstract class ModelCreatedStateEvent extends StateEvent
@@ -18,33 +19,36 @@ abstract class ModelCreatedStateEvent extends StateEvent
      * Classname of the root state to perform default entry into.
      *
      * Your root state class should extend
-     * @see \Bjuppa\EloquentStateMachine\RootState
+     *
+     * @see RootState
      */
     protected string $rootStateClass;
 
     public function dispatchToStateOrFail(): SimpleState
     {
-        if (!$this->model->wasRecentlyCreated) {
+        if (! $this->model->wasRecentlyCreated) {
             throw new LogicException(
-                get_class($this->model) . ' [' . $this->model->getKey() . ']'
-                    . ' must be recently created when dispatching '
-                    . get_class($this)
+                get_class($this->model).' ['.$this->model->getKey().']'
+                    .' must be recently created when dispatching '
+                    .get_class($this)
             );
         }
+
         return $this->consummate($this->rootState()->defaultEntry($this));
     }
 
     protected function rootState(): RootState
     {
-        if (!isset($this->rootStateClass)) {
-            throw new DomainException(get_class($this) . '::$rootStateClass must be specified');
+        if (! isset($this->rootStateClass)) {
+            throw new DomainException(get_class($this).'::$rootStateClass must be specified');
         }
-        if (!is_a($this->rootStateClass, RootState::class, true)) {
+        if (! is_a($this->rootStateClass, RootState::class, true)) {
             throw new DomainException(
-                get_class($this) . '::$rootStateClass ' . $this->rootStateClass . ' is not a ' . RootState::class
+                get_class($this).'::$rootStateClass '.$this->rootStateClass.' is not a '.RootState::class
             );
         }
         $rootStateClass = $this->rootStateClass;
+
         return new $rootStateClass($this->model);
     }
 }

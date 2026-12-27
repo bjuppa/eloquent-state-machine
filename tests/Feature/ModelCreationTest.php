@@ -31,7 +31,7 @@ it('requires the model to be recently created', function () {
     $order = Order::find(Order::create()->id);
 
     Created::dispatchOrFail($order);
-})->throws(LogicException::class, 'must be recently created when dispatching ' . Created::class);
+})->throws(LogicException::class, 'must be recently created when dispatching '.Created::class);
 
 it('requires a root state to be named', function () {
     $order = Order::withoutEvents(fn () => Order::create());
@@ -46,4 +46,4 @@ it('requires the named root state to be a root state', function () {
     {
         protected string $rootStateClass = Stray::class;
     })->dispatchToStateOrFail();
-})->throws(DomainException::class, Stray::class . ' is not a ');
+})->throws(DomainException::class, Stray::class.' is not a ');

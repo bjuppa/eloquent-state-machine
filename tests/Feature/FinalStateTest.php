@@ -28,7 +28,7 @@ it('does not handle any events in the final state', function () {
 
     expect(Noted::dispatch($order))->toBeNull();
     expect(fn () => Noted::dispatchOrFail($order))
-        ->toThrow(UnhandledEventException::class, 'could not be handled in state ' . FinalState::class);
+        ->toThrow(UnhandledEventException::class, 'could not be handled in state '.FinalState::class);
 });
 
 it('has a branch containing only itself', function () {

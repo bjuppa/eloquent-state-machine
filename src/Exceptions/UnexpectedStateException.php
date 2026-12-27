@@ -8,6 +8,7 @@ use LogicException;
 class UnexpectedStateException extends LogicException
 {
     public string $expected;
+
     public string $actual;
 
     public StateEvent $event;
@@ -20,7 +21,7 @@ class UnexpectedStateException extends LogicException
 
         $message = implode(' ', array_filter([
             isset($this->event->model)
-                ? get_class($this->event->model) . ' [' . $this->event->model->getKey() . ']'
+                ? get_class($this->event->model).' ['.$this->event->model->getKey().']'
                 : 'Model',
             'is in state',
             $this->actual,

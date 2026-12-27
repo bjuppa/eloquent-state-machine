@@ -20,11 +20,11 @@ trait Traced
             $this->model->save();
         }
 
-        Trace::record('entry ' . class_basename($this));
+        Trace::record('entry '.class_basename($this));
     }
 
     public function exit(StateEvent $event): void
     {
-        Trace::record('exit ' . class_basename($this));
+        Trace::record('exit '.class_basename($this));
     }
 }

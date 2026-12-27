@@ -2,11 +2,16 @@
 
 namespace Bjuppa\EloquentStateMachine;
 
+use Bjuppa\EloquentStateMachine\Eloquent\HasState;
 use Closure;
+use Illuminate\Database\Eloquent\Concerns\HasAttributes;
+use Illuminate\Database\Eloquent\Concerns\HasRelationships;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * Make your model implement this interface, and also use the HasState trait:
- * @see \Bjuppa\EloquentStateMachine\Eloquent\HasState
+ *
+ * @see HasState
  */
 interface StateMachineModel
 {
@@ -20,7 +25,8 @@ interface StateMachineModel
      *
      * After determining the current state, call $this->makeState()
      * passing the desired classname and return it.
-     * @see \Bjuppa\EloquentStateMachine\Eloquent\HasState::makeState
+     *
+     * @see HasState::makeState
      *
      * @throws \Throwable
      */
@@ -28,37 +34,39 @@ interface StateMachineModel
 
     /**
      * This method is already implemented for you through the HasState trait.
+     *
      * @see Bjuppa\EloquentStateMachine\Eloquent\CanLockPessimistically
      */
     public function transactionWithRefreshForUpdate(Closure $callback);
 
     /**
      * The methods below are already provided by the Eloquent Model
-     * @see \Illuminate\Database\Eloquent\Model
+     *
+     * @see Model
      */
 
     /**
-     * @see \Illuminate\Database\Eloquent\Model::refresh
+     * @see Model::refresh
      */
     public function refresh();
 
     /**
-     * @see \Illuminate\Database\Eloquent\Model::getKey
+     * @see Model::getKey
      */
     public function getKey();
 
     /**
-     * @see \Illuminate\Database\Eloquent\Model::is
+     * @see Model::is
      */
     public function is($model);
 
     /**
-     * @see \Illuminate\Database\Eloquent\Concerns\HasAttributes::isDirty
+     * @see HasAttributes::isDirty
      */
     public function isDirty($attributes = null);
 
     /**
-     * @see \Illuminate\Database\Eloquent\Concerns\HasRelationships::unsetRelations
+     * @see HasRelationships::unsetRelations
      */
     public function unsetRelations();
 }

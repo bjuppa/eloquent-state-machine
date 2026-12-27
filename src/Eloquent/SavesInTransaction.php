@@ -2,19 +2,21 @@
 
 namespace Bjuppa\EloquentStateMachine\Eloquent;
 
+use Illuminate\Database\Connection;
+use Illuminate\Database\Eloquent\Model;
 use Throwable;
 
 trait SavesInTransaction
 {
     /**
      * Always save the model to the database using transaction.
-     * @see \Illuminate\Database\Eloquent\Model::save
-     * @see \Illuminate\Database\Eloquent\Model::saveOrFail
      *
-     * @param  array  $options
+     * @see Model::save
+     * @see Model::saveOrFail
+     *
      * @return bool
      *
-     * @throws \Throwable
+     * @throws Throwable
      */
     public function save(array $options = [])
     {
@@ -25,12 +27,12 @@ trait SavesInTransaction
 
     /**
      * Avoid double transactions.
-     * @see \Illuminate\Database\Eloquent\Model::saveOrFail
      *
-     * @param  array  $options
+     * @see Model::saveOrFail
+     *
      * @return bool
      *
-     * @throws \Throwable
+     * @throws Throwable
      */
     public function saveOrFail(array $options = [])
     {
@@ -38,9 +40,9 @@ trait SavesInTransaction
     }
 
     /**
-     * @see \Illuminate\Database\Eloquent\Model::getConnection
+     * @see Model::getConnection
      *
-     * @return \Illuminate\Database\Connection
+     * @return Connection
      */
     abstract public function getConnection();
 }

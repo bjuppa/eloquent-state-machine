@@ -2,19 +2,22 @@
 
 namespace Bjuppa\EloquentStateMachine\Support;
 
-use Bjuppa\EloquentStateMachine\StateEvent;
 use Bjuppa\EloquentStateMachine\Exceptions\InvalidTransitionException;
 use Bjuppa\EloquentStateMachine\SimpleState;
+use Bjuppa\EloquentStateMachine\StateEvent;
 
 class Transition
 {
     public string $from;
+
     public string $to;
+
     public ?string $via;
 
     protected State $source;
 
     protected array $exit = [];
+
     protected array $enter = [];
 
     public function __construct(State $source, string $to, ?string $via = null)
@@ -41,7 +44,7 @@ class Transition
         /* @var $destination State */
         $destination = collect($this->enter)->each(fn (SubState $state) => $state->entry($event))->last();
 
-        while (!$destination instanceof SimpleState) {
+        while (! $destination instanceof SimpleState) {
             $destination = $destination->defaultEntry($event);
         }
 
@@ -54,7 +57,7 @@ class Transition
             ->takeUntil(fn (State $state) => get_class($state) === $viaStateName)
             ->toArray();
 
-        if (count($this->exit) && !collect($this->exit)->last() instanceof SubState) {
+        if (count($this->exit) && ! collect($this->exit)->last() instanceof SubState) {
             throw new InvalidTransitionException($this);
         }
 
@@ -62,7 +65,7 @@ class Transition
             ->takeUntil(fn (State $state) => get_class($state) === $viaStateName)
             ->reverse()->toArray();
 
-        if (count($this->enter) && !collect($this->enter)->first() instanceof SubState) {
+        if (count($this->enter) && ! collect($this->enter)->first() instanceof SubState) {
             throw new InvalidTransitionException($this);
         }
     }
@@ -78,7 +81,7 @@ class Transition
             });
         });
 
-        if (!$common) {
+        if (! $common) {
             throw new InvalidTransitionException($this);
         }
 

@@ -13,6 +13,6 @@ class InvalidTransitionException extends LogicException
     {
         $this->transition = $transition;
 
-        parent::__construct("Could not find path between source and target states");
+        parent::__construct('Could not find path between source and target states');
     }
 }

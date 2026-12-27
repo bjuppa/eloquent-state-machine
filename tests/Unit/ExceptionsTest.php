@@ -12,7 +12,7 @@ describe('UnhandledEventException', function () {
         $event = new Noted(new Order);
 
         expect((new UnhandledEventException($event))->getMessage())
-            ->toBe('Event ' . Noted::class . ' could not be handled in state');
+            ->toBe('Event '.Noted::class.' could not be handled in state');
     });
 
     it('names the state the event was dispatched to', function () {
@@ -20,7 +20,7 @@ describe('UnhandledEventException', function () {
         $event->dispatchedTo = new Working(new Order);
 
         expect((new UnhandledEventException($event))->getMessage())
-            ->toBe('Event ' . Noted::class . ' could not be handled in state ' . Working::class);
+            ->toBe('Event '.Noted::class.' could not be handled in state '.Working::class);
     });
 });
 
@@ -31,19 +31,19 @@ describe('UnexpectedStateException', function () {
 
         expect($e->expected)->toBe(Working::class)
             ->and($e->actual)->toBe(Paused::class)
-            ->and($e->getMessage())->toEndWith('is in state ' . Paused::class . ' and not expected state ' . Working::class);
+            ->and($e->getMessage())->toEndWith('is in state '.Paused::class.' and not expected state '.Working::class);
     });
 
     it('names the model and its key', function () {
         $order = order('Working');
         $e = new UnexpectedStateException(Working::class, Paused::class, new Noted($order));
 
-        expect($e->getMessage())->toStartWith(Order::class . ' [' . $order->id . '] is in state');
+        expect($e->getMessage())->toStartWith(Order::class.' ['.$order->id.'] is in state');
     })->skip('Known bug: Event::$model is protected, so isset() in the exception is always false and the message starts with "Model"');
 
     it('can be created without an event', function () {
         $e = new UnexpectedStateException(Working::class, Paused::class);
 
-        expect($e->getMessage())->toBe('Model is in state ' . Paused::class . ' and not expected state ' . Working::class);
+        expect($e->getMessage())->toBe('Model is in state '.Paused::class.' and not expected state '.Working::class);
     })->skip('Known bug: the $event parameter is nullable, but the $event property is not, so null throws a TypeError');
 });

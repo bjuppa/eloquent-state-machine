@@ -112,7 +112,7 @@ describe('row locks', function () {
         }
 
         // A second connection to the same database, acting as a concurrent process.
-        config(['database.connections.other' => config('database.connections.' . DB::getDefaultConnection())]);
+        config(['database.connections.other' => config('database.connections.'.DB::getDefaultConnection())]);
     });
 
     afterEach(function () {

@@ -6,6 +6,6 @@
 /.gitignore         export-ignore
 /.github            export-ignore
 /phpunit.xml.dist   export-ignore
-/.styleci.yml       export-ignore
+/pint.json          export-ignore
 /tests              export-ignore
 /.editorconfig      export-ignore

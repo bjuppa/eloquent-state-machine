@@ -2,8 +2,8 @@
 
 namespace Bjuppa\EloquentStateMachine\Support;
 
-use Bjuppa\EloquentStateMachine\StateEvent;
 use Bjuppa\EloquentStateMachine\SimpleState;
+use Bjuppa\EloquentStateMachine\StateEvent;
 
 trait CanBeActiveState
 {

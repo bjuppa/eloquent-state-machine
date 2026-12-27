@@ -80,7 +80,7 @@ describe('unhandled events', function () {
 
     it('throws when dispatched with dispatchOrFail', function () {
         Resumed::dispatchOrFail(order('Pending'));
-    })->throws(UnhandledEventException::class, 'Event ' . Resumed::class . ' could not be handled in state ' . Pending::class);
+    })->throws(UnhandledEventException::class, 'Event '.Resumed::class.' could not be handled in state '.Pending::class);
 
     it('treats an event as unhandled when a guard condition is not met', function () {
         $order = order('Pending', ['approved' => false]);
