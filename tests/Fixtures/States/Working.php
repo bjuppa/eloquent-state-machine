@@ -26,8 +26,8 @@ class Working extends SimpleState
     protected function handleInternal(StateEvent $event): bool
     {
         if ($event instanceof Corrupted) {
-            // Change the stored state without a transition, which the state machine must detect.
-            $this->model->update(['state' => 'Paused']);
+            // Change the stored state behind the model's back, which the state machine must detect.
+            Order::query()->whereKey($this->model->getKey())->update(['state' => 'Paused']);
 
             return true;
         }

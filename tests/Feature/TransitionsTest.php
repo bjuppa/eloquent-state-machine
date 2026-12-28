@@ -17,6 +17,7 @@ use Bjuppa\EloquentStateMachine\Tests\Fixtures\States\Pending;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\States\Processing;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\States\Working;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\Stray\Stray;
+use Bjuppa\EloquentStateMachine\Tests\Fixtures\Stray\StrayMachine;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\Trace;
 
 it('transitions between sibling states', function () {
@@ -213,6 +214,10 @@ describe('invalid transitions', function () {
         Transitioned::dispatchOrFail(order('Working'), Pending::class, Stray::class);
     })->throws(InvalidTransitionException::class);
 
+    it('rejects a transition via a superstate of the target that is not a superstate of the source', function () {
+        Transitioned::dispatchOrFail(order('Working'), Stray::class, StrayMachine::class);
+    })->throws(InvalidTransitionException::class, 'Could not find path between source and target states');
+
     it('rejects a transition via a state that is not a superstate of the target', function () {
         Transitioned::dispatchOrFail(order('Working'), Completed::class, Open::class);
     })->throws(InvalidTransitionException::class);
@@ -227,5 +232,5 @@ describe('invalid transitions', function () {
 
     it('rejects a transition from a simple state to itself without a via state', function () {
         Transitioned::dispatchOrFail(order('Working'), Working::class);
-    })->throws(InvalidTransitionException::class, 'use transitionToSelf()');
+    })->throws(InvalidTransitionException::class, 'A transition from '.Working::class.' to itself must exit and re-enter it: use transitionToSelf()');
 });

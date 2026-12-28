@@ -18,10 +18,7 @@ abstract class Event
      */
     protected Model $model;
 
-    /**
-     * @var array<int, Closure(): void>
-     */
-    private array $actions = [];
+    private bool $actionsProcessed;
 
     /**
      * @var array<int, Closure(): void>
@@ -36,10 +33,7 @@ abstract class Event
     public function __construct(Model $model)
     {
         $this->model = $model;
-
-        $this->actions = [function () {
-            $this->actions();
-        }];
+        $this->actionsProcessed = false;
     }
 
     /**
@@ -77,11 +71,17 @@ abstract class Event
         array_push($this->sideEffects, $callback);
     }
 
+    /**
+     * Process the event's actions, unless they have already been processed.
+     */
     public function processActions(): void
     {
-        while (count($this->actions)) {
-            array_shift($this->actions)();
+        if ($this->actionsProcessed) {
+            return;
         }
+
+        $this->actionsProcessed = true;
+        $this->actions();
     }
 
     public function processSideEffects(): void

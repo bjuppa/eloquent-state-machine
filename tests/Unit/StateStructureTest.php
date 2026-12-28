@@ -4,6 +4,11 @@ use Bjuppa\EloquentStateMachine\CompositeState;
 use Bjuppa\EloquentStateMachine\SimpleState;
 use Bjuppa\EloquentStateMachine\Support\State;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\Events\Noted;
+use Bjuppa\EloquentStateMachine\Tests\Fixtures\Misconfigured\NoDefaultState;
+use Bjuppa\EloquentStateMachine\Tests\Fixtures\Misconfigured\NonStateDefaultState;
+use Bjuppa\EloquentStateMachine\Tests\Fixtures\Misconfigured\NonStateSuperState;
+use Bjuppa\EloquentStateMachine\Tests\Fixtures\Misconfigured\NoSuperState;
+use Bjuppa\EloquentStateMachine\Tests\Fixtures\Misconfigured\SimpleSuperState;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\Order;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\States\Completed;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\States\Open;
@@ -50,7 +55,7 @@ describe('branch', function () {
 
     it('rejects a class that is not a state', function () {
         (new Working(new Order))->branchContains(Order::class);
-    })->throws(InvalidArgumentException::class, Order::class.' is not a ');
+    })->throws(InvalidArgumentException::class, Order::class.' is not a '.State::class);
 });
 
 describe('make', function () {
@@ -65,7 +70,7 @@ describe('make', function () {
 
     it('rejects a class that is not a state', function () {
         (new Working(new Order))->make(Order::class);
-    })->throws(InvalidArgumentException::class, Order::class.' is not a ');
+    })->throws(InvalidArgumentException::class, Order::class.' is not a '.State::class);
 
     it('lets the model make states, rejecting classes that are not states', function () {
         $order = new Order;
@@ -74,7 +79,7 @@ describe('make', function () {
         expect($makeState(Working::class))->toBeInstanceOf(Working::class);
 
         $makeState(Order::class);
-    })->throws(InvalidArgumentException::class, Order::class.' is not a ');
+    })->throws(InvalidArgumentException::class, Order::class.' is not a '.State::class);
 });
 
 describe('is', function () {
@@ -94,42 +99,24 @@ describe('is', function () {
 
 describe('configuration', function () {
     it('requires a substate to name its superstate', function () {
-        new class(new Order) extends SimpleState {};
-    })->throws(DomainException::class, '::$superStateClass must be specified');
+        new NoSuperState(new Order);
+    })->throws(DomainException::class, NoSuperState::class.'::$superStateClass must be specified');
 
     it('requires the superstate to be a state', function () {
-        new class(new Order) extends SimpleState
-        {
-            public static string $superStateClass = Order::class;
-        };
-    })->throws(DomainException::class, 'must be a '.State::class);
+        new NonStateSuperState(new Order);
+    })->throws(DomainException::class, NonStateSuperState::class.'::$superStateClass ('.Order::class.') must be a '.State::class);
 
     it('does not allow a simple state as superstate', function () {
-        new class(new Order) extends SimpleState
-        {
-            public static string $superStateClass = Pending::class;
-        };
-    })->throws(DomainException::class, 'must not be a '.SimpleState::class);
+        new SimpleSuperState(new Order);
+    })->throws(DomainException::class, SimpleSuperState::class.'::$superStateClass ('.Pending::class.') must not be a '.SimpleState::class);
 
     it('requires a default substate for default entry into a composite state', function () {
-        $state = new class(new Order) extends CompositeState
-        {
-            public static string $superStateClass = OrderStateMachine::class;
-        };
-
-        $state->defaultEntry(new Noted(new Order));
-    })->throws(DomainException::class, '::$defaultStateClass must be specified');
+        (new NoDefaultState(new Order))->defaultEntry(new Noted(new Order));
+    })->throws(DomainException::class, NoDefaultState::class.'::$defaultStateClass must be specified to handle default entry into the composite state');
 
     it('requires the default substate to be a state', function () {
-        $state = new class(new Order) extends CompositeState
-        {
-            public static string $superStateClass = OrderStateMachine::class;
-
-            public static string $defaultStateClass = Order::class;
-        };
-
-        $state->defaultEntry(new Noted(new Order));
-    })->throws(DomainException::class, '::$defaultStateClass ('.Order::class.') must be a ');
+        (new NonStateDefaultState(new Order))->defaultEntry(new Noted(new Order));
+    })->throws(DomainException::class, NonStateDefaultState::class.'::$defaultStateClass ('.Order::class.') must be a '.State::class);
 
     it('does not support default entry into a simple state', function () {
         (new Working(new Order))->defaultEntry(new Noted(new Order));

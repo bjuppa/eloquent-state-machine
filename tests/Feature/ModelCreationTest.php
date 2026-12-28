@@ -1,7 +1,9 @@
 <?php
 
-use Bjuppa\EloquentStateMachine\ModelCreatedStateEvent;
+use Bjuppa\EloquentStateMachine\RootState;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\Events\Created;
+use Bjuppa\EloquentStateMachine\Tests\Fixtures\Misconfigured\NonRootEvent;
+use Bjuppa\EloquentStateMachine\Tests\Fixtures\Misconfigured\NoRootEvent;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\Order;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\States\Pending;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\Stray\Stray;
@@ -48,20 +50,20 @@ it('rolls back database work in the created event\'s actions together with the m
 it('requires the model to be recently created', function () {
     $order = Order::find(Order::create()->id);
 
-    Created::dispatchOrFail($order);
-})->throws(LogicException::class, 'must be recently created when dispatching '.Created::class);
+    expect(fn () => Created::dispatchOrFail($order))->toThrow(
+        LogicException::class,
+        Order::class.' ['.$order->id.'] must be recently created when dispatching '.Created::class
+    );
+});
 
 it('requires a root state to be named', function () {
     $order = Order::withoutEvents(fn () => Order::create());
 
-    (new class($order) extends ModelCreatedStateEvent {})->dispatchToStateOrFail();
-})->throws(DomainException::class, '::$rootStateClass must be specified');
+    (new NoRootEvent($order))->dispatchToStateOrFail();
+})->throws(DomainException::class, NoRootEvent::class.'::$rootStateClass must be specified');
 
 it('requires the named root state to be a root state', function () {
     $order = Order::withoutEvents(fn () => Order::create());
 
-    (new class($order) extends ModelCreatedStateEvent
-    {
-        protected string $rootStateClass = Stray::class;
-    })->dispatchToStateOrFail();
-})->throws(DomainException::class, Stray::class.' is not a ');
+    (new NonRootEvent($order))->dispatchToStateOrFail();
+})->throws(DomainException::class, NonRootEvent::class.'::$rootStateClass '.Stray::class.' is not a '.RootState::class);

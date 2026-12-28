@@ -65,8 +65,11 @@ describe('dispatching', function () {
         $order = order('Working');
         $order->progress = 5;
 
-        Progressed::dispatch($order);
-    })->throws(LogicException::class, 'must not be dirty when dispatching');
+        expect(fn () => Progressed::dispatch($order))->toThrow(
+            LogicException::class,
+            Order::class.' ['.$order->id.'] must not be dirty when dispatching '.Progressed::class.' to state'
+        );
+    });
 });
 
 describe('unhandled events', function () {
@@ -103,5 +106,26 @@ describe('unhandled events', function () {
         Resumed::dispatch(order('Pending'));
 
         expect(Trace::$log)->toBe(['exit Pending', 'exit Open']);
+    });
+});
+
+describe('relations', function () {
+    it('drops relations loaded while handling an event', function () {
+        $order = order('Working');
+        Trace::on('entry Completed', fn () => $order->setRelation('stale', new Order));
+
+        Finished::dispatchOrFail($order);
+
+        expect($order->getRelations())->toBe([]);
+    });
+
+    it('drops relations loaded while handling an event that fails', function () {
+        $order = order('Working');
+        Trace::on('entry Completed', fn () => $order->setRelation('stale', new Order));
+        Trace::failOn('entry Completed');
+
+        expect(fn () => Finished::dispatchOrFail($order))
+            ->toThrow(RuntimeException::class, 'Failed on purpose at: entry Completed');
+        expect($order->getRelations())->toBe([]);
     });
 });

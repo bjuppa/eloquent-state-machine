@@ -81,6 +81,15 @@ describe('locking selects', function () {
             ->and($order->progress)->toBe(3);
     });
 
+    it('drops loaded relations when refreshing for update', function () {
+        $order = order('Working');
+        $order->setRelation('stale', new Order);
+
+        $order->refreshForUpdate();
+
+        expect($order->getRelations())->toBe([]);
+    });
+
     it('refreshes the model with an update lock inside a transaction', function () {
         $order = order('Working');
 

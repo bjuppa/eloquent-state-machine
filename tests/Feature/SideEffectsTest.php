@@ -79,3 +79,21 @@ it('processes side effects of a created model after the model has been committed
 
     expect($level)->toBe(0);
 });
+
+describe('without a transaction manager, as with Eloquent outside a Laravel app', function () {
+    beforeEach(fn () => DB::connection()->unsetTransactionManager());
+
+    it('processes side effects after the transaction has been committed', function () {
+        Finished::dispatchOrFail(order('Working'));
+
+        expect(Trace::$log)->toContain('side effect Finished');
+    });
+
+    it('cannot defer side effects within an outer transaction', function () {
+        $order = order('Working');
+
+        expect(fn () => DB::transaction(fn () => Finished::dispatchOrFail($order)))
+            ->toThrow(RuntimeException::class, 'Transactions Manager has not been set.');
+        expect(Order::find($order->id)->state)->toBe('Working');
+    });
+});

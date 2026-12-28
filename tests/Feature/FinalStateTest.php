@@ -45,3 +45,15 @@ it('has a branch containing only itself when it has no superstate', function () 
 it('cannot be transitioned to when it has no superstate', function () {
     Transitioned::dispatchOrFail(order('Working'), FinalState::class);
 })->throws(InvalidTransitionException::class);
+
+it('can belong to a superstate', function () {
+    $order = order('Cancelled');
+    $state = new class($order) extends FinalState
+    {
+        public static string $superStateClass = OrderStateMachine::class;
+    };
+
+    expect($state->branch())->toHaveCount(2)
+        ->and($state->branchContains(OrderStateMachine::class))->toBeTrue()
+        ->and(fn () => $state->dispatch(new Noted($order)))->toThrow(UnhandledEventException::class);
+});
