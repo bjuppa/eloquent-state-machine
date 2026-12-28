@@ -12,6 +12,11 @@ trait HasState
 
     /**
      * Generate a state object bound to this model.
+     *
+     * @template TState of State
+     *
+     * @param  class-string<TState>  $classname
+     * @return TState
      */
     protected function makeState(string $classname): State
     {

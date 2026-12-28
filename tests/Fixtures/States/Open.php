@@ -6,12 +6,19 @@ use Bjuppa\EloquentStateMachine\CompositeState;
 use Bjuppa\EloquentStateMachine\SimpleState;
 use Bjuppa\EloquentStateMachine\StateEvent;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\Events\Reset;
+use Bjuppa\EloquentStateMachine\Tests\Fixtures\Order;
+use Illuminate\Database\Eloquent\Model;
 
 class Open extends CompositeState
 {
     use Traced;
 
     public static string $superStateClass = OrderStateMachine::class;
+
+    /**
+     * @var Order
+     */
+    protected Model $model;
 
     public static string $defaultStateClass = Pending::class;
 

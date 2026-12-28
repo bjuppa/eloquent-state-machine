@@ -12,6 +12,8 @@ abstract class StateEvent extends Event
 {
     /**
      * Subclass' constructor may receive and store any additional payload data needed during event handling.
+     *
+     * @param  Model&\Illuminate\Database\Eloquent\Model  $model
      */
     public function __construct(Model $model)
     {
@@ -48,7 +50,7 @@ abstract class StateEvent extends Event
      *
      * @throws \Throwable Except \Bjuppa\EloquentStateMachine\Exceptions\UnhandledEventException
      */
-    public static function dispatch(...$construct): ?SimpleState
+    public static function dispatch(mixed ...$construct): ?SimpleState
     {
         return static::make(...$construct)->dispatchToState();
     }
@@ -64,7 +66,7 @@ abstract class StateEvent extends Event
      *                    the transaction will be aborted, the model will be reset to the state it was before,
      *                    and the exception will be re-thrown for you to handle.
      */
-    public static function dispatchOrFail(...$construct): SimpleState
+    public static function dispatchOrFail(mixed ...$construct): SimpleState
     {
         return static::make(...$construct)->dispatchToStateOrFail();
     }

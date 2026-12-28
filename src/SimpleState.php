@@ -3,6 +3,7 @@
 namespace Bjuppa\EloquentStateMachine;
 
 use Bjuppa\EloquentStateMachine\Support\CanBeActiveState;
+use Bjuppa\EloquentStateMachine\Support\State;
 use Bjuppa\EloquentStateMachine\Support\SubState;
 
 /**
@@ -12,6 +13,9 @@ abstract class SimpleState extends SubState
 {
     use CanBeActiveState;
 
+    /**
+     * @var class-string<State>
+     */
     public static string $superStateClass;
 
     protected function handleInternal(StateEvent $event): bool

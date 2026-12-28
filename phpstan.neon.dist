@@ -1,0 +1,8 @@
+parameters:
+    level: 10
+    paths:
+        - src
+        # The fixtures use the package like an app would, and get the traits in src analysed.
+        - tests/Fixtures
+    # Methods validate their arguments at runtime, whatever their docblocks say.
+    treatPhpDocTypesAsCertain: false

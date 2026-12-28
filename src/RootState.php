@@ -12,6 +12,9 @@ abstract class RootState extends State
 {
     use HasDefaultSubState;
 
+    /**
+     * @var class-string<State>
+     */
     public static string $defaultStateClass;
 
     protected function handleInternal(StateEvent $event): bool

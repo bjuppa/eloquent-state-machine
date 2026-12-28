@@ -2,6 +2,7 @@
 
 namespace Bjuppa\EloquentStateMachine\Tests\Fixtures\Events;
 
+use Bjuppa\EloquentStateMachine\Support\State;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\Order;
 
 /**
@@ -9,6 +10,10 @@ use Bjuppa\EloquentStateMachine\Tests\Fixtures\Order;
  */
 class Transitioned extends OrderEvent
 {
+    /**
+     * @param  class-string<State>  $to
+     * @param  class-string<State>|null  $via
+     */
     public function __construct(Order $order, public string $to, public ?string $via = null)
     {
         parent::__construct($order);

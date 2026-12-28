@@ -7,12 +7,19 @@ use Bjuppa\EloquentStateMachine\StateEvent;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\Events\Progressed;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\Events\Restarted;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\Events\Resumed;
+use Bjuppa\EloquentStateMachine\Tests\Fixtures\Order;
+use Illuminate\Database\Eloquent\Model;
 
 class Paused extends SimpleState
 {
-    use Traced;
+    use StoresCurrentState;
 
     public static string $superStateClass = Processing::class;
+
+    /**
+     * @var Order
+     */
+    protected Model $model;
 
     protected function handleInternal(StateEvent $event): bool
     {

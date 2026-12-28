@@ -24,7 +24,10 @@ trait CanLockPessimistically
      * Execute a Closure within a transaction, after refreshing the model and
      * setting an update lock on the database row.
      *
-     * @return mixed
+     * @template TReturn
+     *
+     * @param  Closure(): TReturn  $callback
+     * @return TReturn
      *
      * @throws \Throwable
      */
@@ -59,7 +62,10 @@ trait CanLockPessimistically
     /**
      * Execute a Closure, adding update locks to selected models.
      *
-     * @return mixed
+     * @template TReturn
+     *
+     * @param  Closure(): TReturn  $callback
+     * @return TReturn
      *
      * @throws \Throwable
      */
@@ -71,7 +77,10 @@ trait CanLockPessimistically
     /**
      * Execute a Closure, adding shared locks to selected models.
      *
-     * @return mixed
+     * @template TReturn
+     *
+     * @param  Closure(): TReturn  $callback
+     * @return TReturn
      *
      * @throws \Throwable
      */
@@ -83,7 +92,10 @@ trait CanLockPessimistically
     /**
      * Execute a Closure, adding locks to selected models.
      *
-     * @return mixed
+     * @template TReturn
+     *
+     * @param  Closure(): TReturn  $callback
+     * @return TReturn
      *
      * @throws \Throwable
      */
@@ -104,7 +116,7 @@ trait CanLockPessimistically
      *
      * @see Model::newModelQuery
      *
-     * @return Builder|static
+     * @return Builder<static>
      */
     public function newModelQuery()
     {

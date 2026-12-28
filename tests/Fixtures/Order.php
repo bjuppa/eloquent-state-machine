@@ -29,6 +29,9 @@ class Order extends Model implements StateMachineModel
         'notes' => 0,
     ];
 
+    /**
+     * @var array<string, string>
+     */
     protected $casts = [
         'approved' => 'boolean',
         'progress' => 'integer',
@@ -46,6 +49,12 @@ class Order extends Model implements StateMachineModel
             return $this->makeState(FinalState::class);
         }
 
-        return $this->makeState(__NAMESPACE__.'\\States\\'.$this->state);
+        return $this->makeState(match ($this->state) {
+            'Pending' => States\Pending::class,
+            'Working' => States\Working::class,
+            'Paused' => States\Paused::class,
+            'Completed' => States\Completed::class,
+            'Cancelled' => States\Cancelled::class,
+        });
     }
 }

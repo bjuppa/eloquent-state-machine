@@ -52,8 +52,8 @@ abstract class State
     /**
      * Transition from the current state to another state.
      *
-     * @param  $to  Classname of the state to transition to.
-     * @param  $via  Optional classname of a common higher superstate to exit up to before entering again.
+     * @param  class-string<State>  $to  Classname of the state to transition to.
+     * @param  class-string<State>|null  $via  Optional classname of a common higher superstate to exit up to before entering again.
      */
     protected function transitionToState(StateEvent $event, string $to, ?string $via = null): SimpleState
     {
@@ -65,6 +65,11 @@ abstract class State
         return get_class($this) === get_class($state) && $this->model->is($state->model);
     }
 
+    /**
+     * This state and its superstates, innermost first.
+     *
+     * @return non-empty-array<int, State>
+     */
     public function branch(): array
     {
         return [$this];
@@ -81,6 +86,14 @@ abstract class State
         return collect($this->branch())->contains(fn ($candidate) => $candidate instanceof $state);
     }
 
+    /**
+     * Make another state bound to the same model.
+     *
+     * @template TState of State
+     *
+     * @param  class-string<TState>  $state
+     * @return TState
+     */
     public function make(string $state): State
     {
         if (! is_a($state, State::class, true)) {
@@ -99,10 +112,12 @@ abstract class State
 
     protected function dispatchLocal(StateEvent $event): SimpleState
     {
-        return tap($this->handle($event), function ($state) use ($event) {
-            if (! $state) {
-                throw new UnhandledEventException($event);
-            }
-        });
+        $state = $this->handle($event);
+
+        if (! $state) {
+            throw new UnhandledEventException($event);
+        }
+
+        return $state;
     }
 }

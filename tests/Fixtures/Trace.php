@@ -13,10 +13,19 @@ use RuntimeException;
  */
 final class Trace
 {
+    /**
+     * @var array<int, string>
+     */
     public static array $log = [];
 
+    /**
+     * @var array<int, string>
+     */
     private static array $failOn = [];
 
+    /**
+     * @var array<string, Closure(): void>
+     */
     private static array $callbacks = [];
 
     public static function record(string $step): void

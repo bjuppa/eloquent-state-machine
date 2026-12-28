@@ -19,6 +19,8 @@ trait HasDefaultSubState
      * @see SimpleState
      * or
      * @see CompositeState
+     *
+     * @var class-string<State>
      */
     public static string $defaultStateClass;
 

@@ -7,6 +7,8 @@ use Bjuppa\EloquentStateMachine\SimpleState;
 use Bjuppa\EloquentStateMachine\StateEvent;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\Events\Progressed;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\Events\Rewound;
+use Bjuppa\EloquentStateMachine\Tests\Fixtures\Order;
+use Illuminate\Database\Eloquent\Model;
 
 class Processing extends CompositeState
 {
@@ -14,12 +16,17 @@ class Processing extends CompositeState
 
     public static string $superStateClass = Open::class;
 
+    /**
+     * @var Order
+     */
+    protected Model $model;
+
     public static string $defaultStateClass = Working::class;
 
     protected function handleInternal(StateEvent $event): bool
     {
         if ($event instanceof Progressed) {
-            $this->model->increment('progress');
+            $this->model->update(['progress' => $this->model->progress + 1]);
 
             return true;
         }

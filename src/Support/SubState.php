@@ -21,6 +21,8 @@ abstract class SubState extends State
      * @see RootState
      * or
      * @see CompositeState
+     *
+     * @var class-string<State>
      */
     public static string $superStateClass;
 
@@ -99,6 +101,9 @@ abstract class SubState extends State
         return $this->superState->dispatchLocal($event);
     }
 
+    /**
+     * @return non-empty-array<int, State>
+     */
     public function branch(): array
     {
         return array_merge(parent::branch(), $this->superState->branch());

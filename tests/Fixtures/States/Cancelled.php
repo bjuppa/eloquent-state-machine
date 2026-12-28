@@ -6,13 +6,20 @@ use Bjuppa\EloquentStateMachine\FinalState;
 use Bjuppa\EloquentStateMachine\SimpleState;
 use Bjuppa\EloquentStateMachine\StateEvent;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\Events\Purged;
+use Bjuppa\EloquentStateMachine\Tests\Fixtures\Order;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\Trace;
+use Illuminate\Database\Eloquent\Model;
 
 class Cancelled extends SimpleState
 {
-    use Traced;
+    use StoresCurrentState;
 
     public static string $superStateClass = OrderStateMachine::class;
+
+    /**
+     * @var Order
+     */
+    protected Model $model;
 
     protected function handle(StateEvent $event): ?SimpleState
     {

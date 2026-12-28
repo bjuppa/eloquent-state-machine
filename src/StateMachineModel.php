@@ -37,6 +37,11 @@ interface StateMachineModel
      * This method is already implemented for you through the HasState trait.
      *
      * @see Bjuppa\EloquentStateMachine\Eloquent\CanLockPessimistically
+     *
+     * @template TReturn
+     *
+     * @param  Closure(): TReturn  $callback
+     * @return TReturn
      */
     public function transactionWithRefreshForUpdate(Closure $callback);
 
@@ -55,26 +60,38 @@ interface StateMachineModel
 
     /**
      * @see Model::refresh
+     *
+     * @return $this
      */
     public function refresh();
 
     /**
      * @see Model::getKey
+     *
+     * @return int|string|null
      */
     public function getKey();
 
     /**
      * @see Model::is
+     *
+     * @param  Model|null  $model
+     * @return bool
      */
     public function is($model);
 
     /**
      * @see HasAttributes::isDirty
+     *
+     * @param  array<int, string>|string|null  $attributes
+     * @return bool
      */
     public function isDirty($attributes = null);
 
     /**
      * @see HasRelationships::unsetRelations
+     *
+     * @return $this
      */
     public function unsetRelations();
 }

@@ -14,6 +14,7 @@ trait SavesInTransaction
      * @see Model::save
      * @see Model::saveOrFail
      *
+     * @param  array<string, mixed>  $options
      * @return bool
      *
      * @throws Throwable
@@ -30,6 +31,7 @@ trait SavesInTransaction
      *
      * @see Model::saveOrFail
      *
+     * @param  array<string, mixed>  $options
      * @return bool
      *
      * @throws Throwable
