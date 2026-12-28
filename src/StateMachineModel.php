@@ -4,6 +4,7 @@ namespace Bjuppa\EloquentStateMachine;
 
 use Bjuppa\EloquentStateMachine\Eloquent\HasState;
 use Closure;
+use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Concerns\HasAttributes;
 use Illuminate\Database\Eloquent\Concerns\HasRelationships;
 use Illuminate\Database\Eloquent\Model;
@@ -44,6 +45,13 @@ interface StateMachineModel
      *
      * @see Model
      */
+
+    /**
+     * @see Model::getConnection
+     *
+     * @return Connection
+     */
+    public function getConnection();
 
     /**
      * @see Model::refresh

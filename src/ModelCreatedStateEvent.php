@@ -34,7 +34,12 @@ abstract class ModelCreatedStateEvent extends StateEvent
             );
         }
 
-        return $this->consummate($this->rootState()->defaultEntry($this));
+        $state = $this->consummate($this->rootState()->defaultEntry($this));
+
+        // The model is created within a transaction, so side effects wait for the model to be committed.
+        $this->processSideEffectsAfterCommit();
+
+        return $state;
     }
 
     protected function rootState(): RootState

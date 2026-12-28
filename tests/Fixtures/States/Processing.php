@@ -3,8 +3,10 @@
 namespace Bjuppa\EloquentStateMachine\Tests\Fixtures\States;
 
 use Bjuppa\EloquentStateMachine\CompositeState;
+use Bjuppa\EloquentStateMachine\SimpleState;
 use Bjuppa\EloquentStateMachine\StateEvent;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\Events\Progressed;
+use Bjuppa\EloquentStateMachine\Tests\Fixtures\Events\Rewound;
 
 class Processing extends CompositeState
 {
@@ -23,5 +25,15 @@ class Processing extends CompositeState
         }
 
         return false;
+    }
+
+    protected function handle(StateEvent $event): ?SimpleState
+    {
+        if ($event instanceof Rewound) {
+            // Start over from the default substate, without exiting Processing.
+            return $this->transitionToState($event, Processing::class);
+        }
+
+        return null;
     }
 }

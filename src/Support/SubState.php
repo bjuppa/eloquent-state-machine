@@ -56,7 +56,7 @@ abstract class SubState extends State
      * Actions to process when entering this state from the outside.
      *
      * Manipulate $this->model in here.
-     * Put any side effects into the event object for processing after the transition is completed.
+     * Defer any side effects on the event object, for processing after the changes are committed.
      *
      * @throws \Throwable
      */
@@ -66,7 +66,7 @@ abstract class SubState extends State
      * Actions to process when exiting this state.
      *
      * Manipulate $this->model in here.
-     * Put any side effects into the event object for processing after the transition is completed.
+     * Defer any side effects on the event object, for processing after the changes are committed.
      *
      * @throws \Throwable
      */

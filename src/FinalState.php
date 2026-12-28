@@ -19,6 +19,11 @@ class FinalState extends SimpleState
         }
     }
 
+    public function branch(): array
+    {
+        return isset($this->superState) ? parent::branch() : [$this];
+    }
+
     final public function dispatch(StateEvent $event): SimpleState
     {
         $event->dispatchedTo = $this;

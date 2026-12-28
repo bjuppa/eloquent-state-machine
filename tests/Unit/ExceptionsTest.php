@@ -39,11 +39,11 @@ describe('UnexpectedStateException', function () {
         $e = new UnexpectedStateException(Working::class, Paused::class, new Noted($order));
 
         expect($e->getMessage())->toStartWith(Order::class.' ['.$order->id.'] is in state');
-    })->skip('Known bug: Event::$model is protected, so isset() in the exception is always false and the message starts with "Model"');
+    });
 
     it('can be created without an event', function () {
         $e = new UnexpectedStateException(Working::class, Paused::class);
 
         expect($e->getMessage())->toBe('Model is in state '.Paused::class.' and not expected state '.Working::class);
-    })->skip('Known bug: the $event parameter is nullable, but the $event property is not, so null throws a TypeError');
+    });
 });

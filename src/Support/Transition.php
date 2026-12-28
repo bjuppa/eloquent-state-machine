@@ -42,7 +42,10 @@ class Transition
         $event->processActions();
 
         /* @var $destination State */
-        $destination = collect($this->enter)->each(fn (SubState $state) => $state->entry($event))->last();
+        $destination = collect($this->enter)->each(fn (SubState $state) => $state->entry($event))->last()
+            // Nothing to enter when the target is already active, as for a transition to a superstate of
+            // the source without a via state: the target stays entered and performs default entry.
+            ?? $this->source->make($this->to);
 
         while (! $destination instanceof SimpleState) {
             $destination = $destination->defaultEntry($event);
@@ -67,6 +70,13 @@ class Transition
 
         if (count($this->enter) && ! collect($this->enter)->first() instanceof SubState) {
             throw new InvalidTransitionException($this);
+        }
+
+        if (! count($this->exit) && ! count($this->enter) && is_a($this->to, SimpleState::class, true)) {
+            throw new InvalidTransitionException(
+                $this,
+                'A transition from '.$this->from.' to itself must exit and re-enter it: use transitionToSelf()'
+            );
         }
     }
 

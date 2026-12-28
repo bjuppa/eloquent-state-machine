@@ -21,8 +21,25 @@ it('rolls back and rethrows when a step of a transition fails', function (string
     'exit action' => 'exit Processing',
     'event action' => 'actions Finished',
     'entry action' => 'entry Completed',
-    'side effect' => 'side effect Finished',
 ]);
+
+it('discards deferred side effects when the transition rolls back', function () {
+    Trace::failOn('entry Completed');
+
+    rescue(fn () => Finished::dispatchOrFail(order('Working')), report: false);
+
+    expect(Trace::$log)->not->toContain('side effect Finished');
+});
+
+it('keeps the committed state and rethrows when a side effect fails', function () {
+    $order = order('Working');
+    Trace::failOn('side effect Finished');
+
+    expect(fn () => Finished::dispatchOrFail($order))->toThrow(RuntimeException::class);
+
+    expect($order->state)->toBe('Completed')
+        ->and(Order::find($order->id)->state)->toBe('Completed');
+});
 
 it('rethrows other exceptions than unhandled events from dispatch', function () {
     Trace::failOn('entry Completed');
@@ -32,7 +49,7 @@ it('rethrows other exceptions than unhandled events from dispatch', function () 
 
 it('rolls back changes made by an internal event', function () {
     $order = order('Working');
-    Trace::failOn('side effect Noted');
+    Trace::failOn('actions Noted');
 
     expect(fn () => Noted::dispatchOrFail($order))->toThrow(RuntimeException::class);
 
@@ -49,7 +66,8 @@ it('rolls back when the model does not end up in the state the state machine exp
     } catch (UnexpectedStateException $e) {
         expect($e->expected)->toBe(Working::class)
             ->and($e->actual)->toBe(Paused::class)
-            ->and($e->event)->toBeInstanceOf(Corrupted::class);
+            ->and($e->event)->toBeInstanceOf(Corrupted::class)
+            ->and($e->getMessage())->toStartWith(Order::class.' ['.$order->id.'] is in state');
     }
 
     expect($order->state)->toBe('Working')

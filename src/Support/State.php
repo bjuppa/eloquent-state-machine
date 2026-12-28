@@ -30,7 +30,7 @@ abstract class State
      * Handle event while staying in the current simple state.
      *
      * Evaluate guard conditions and manipulate $this->model in here.
-     * Put any side effects into the event object for processing after the transition is completed.
+     * Defer any side effects on the event object, for processing after the changes are committed.
      *
      * Return true if event has been handled to stop it from propagating.
      *

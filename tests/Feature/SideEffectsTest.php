@@ -35,9 +35,7 @@ it('processes side effects after the new state has been stored and verified', fu
     expect($seen)->toBe('Completed');
 });
 
-// Documents current behaviour: side effects run before the transaction commits, so work
-// they queue may run before the new state is visible to other database connections.
-it('processes side effects inside the transaction', function () {
+it('processes side effects after the transaction has been committed', function () {
     $event = Finished::make(order('Working'));
     $event->deferSideEffect(function () use (&$level) {
         $level = DB::transactionLevel();
@@ -45,5 +43,39 @@ it('processes side effects inside the transaction', function () {
 
     $event->dispatchToStateOrFail();
 
-    expect($level)->toBe(1);
+    expect($level)->toBe(0);
+});
+
+it('waits for an outer transaction to commit before processing side effects', function () {
+    $order = order('Working');
+
+    DB::transaction(function () use ($order) {
+        Finished::dispatchOrFail($order);
+
+        expect(Trace::$log)->not->toContain('side effect Finished');
+    });
+
+    expect(Trace::$log)->toContain('side effect Finished');
+});
+
+it('discards side effects when an outer transaction rolls back', function () {
+    $order = order('Working');
+
+    rescue(fn () => DB::transaction(function () use ($order) {
+        Finished::dispatchOrFail($order);
+        throw new RuntimeException('Outer transaction fails');
+    }), report: false);
+
+    expect(Trace::$log)->not->toContain('side effect Finished')
+        ->and(Order::find($order->id)->state)->toBe('Working');
+});
+
+it('processes side effects of a created model after the model has been committed', function () {
+    Trace::on('side effect Created', function () use (&$level) {
+        $level = DB::transactionLevel();
+    });
+
+    Order::create();
+
+    expect($level)->toBe(0);
 });

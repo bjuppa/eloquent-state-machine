@@ -11,7 +11,7 @@ class UnexpectedStateException extends LogicException
 
     public string $actual;
 
-    public StateEvent $event;
+    public ?StateEvent $event;
 
     public function __construct($expected, $actual, ?StateEvent $event = null)
     {
@@ -20,8 +20,8 @@ class UnexpectedStateException extends LogicException
         $this->event = $event;
 
         $message = implode(' ', array_filter([
-            isset($this->event->model)
-                ? get_class($this->event->model).' ['.$this->event->model->getKey().']'
+            $this->event
+                ? get_class($this->event->getModel()).' ['.$this->event->getModel()->getKey().']'
                 : 'Model',
             'is in state',
             $this->actual,

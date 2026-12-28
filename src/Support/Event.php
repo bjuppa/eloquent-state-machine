@@ -32,6 +32,11 @@ abstract class Event
         }];
     }
 
+    public function getModel(): Model
+    {
+        return $this->model;
+    }
+
     public static function make(...$construct): Event
     {
         return new static(...$construct);
@@ -39,6 +44,14 @@ abstract class Event
 
     abstract protected function actions(): void;
 
+    /**
+     * Defer a side effect, like sending a notification or queueing a job, until the state machine's
+     * changes have been committed to the database.
+     *
+     * When the event is dispatched within an outer database transaction, side effects wait for it to
+     * commit, and are discarded if it rolls back. A failing side effect can't undo the transition:
+     * work that must be able to do that belongs in actions or entry and exit actions.
+     */
     public function deferSideEffect(Closure $callback)
     {
         array_push($this->sideEffects, $callback);
@@ -79,7 +92,7 @@ abstract class Event
         }
 
         try {
-            return $this->model->transactionWithRefreshForUpdate(function () {
+            $state = $this->model->transactionWithRefreshForUpdate(function () {
                 return $this->consummate($this->model->getState()->dispatch($this));
             });
         } catch (Throwable $e) {
@@ -87,15 +100,34 @@ abstract class Event
             $this->model->refresh();
             throw $e;
         }
+
+        $this->processSideEffectsAfterCommit();
+
+        return $state;
     }
 
     protected function consummate(State $state): State
     {
         $this->processActions();
         $this->assertCurrentState($state);
-        $this->processSideEffects();
 
         return $state;
+    }
+
+    /**
+     * Process side effects now if no transaction is open, or else after the outermost transaction commits.
+     */
+    protected function processSideEffectsAfterCommit(): void
+    {
+        $connection = $this->model->getConnection();
+
+        if ($connection->transactionLevel() === 0) {
+            $this->processSideEffects();
+
+            return;
+        }
+
+        $connection->afterCommit(fn () => $this->processSideEffects());
     }
 
     public function assertCurrentState(State $state): void

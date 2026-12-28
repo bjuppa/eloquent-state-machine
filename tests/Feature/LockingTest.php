@@ -151,7 +151,19 @@ describe('row locks', function () {
         expect($lockedBeforeWrites)->toBeFalse();
     });
 
-    it('keeps the row locked until the event has been handled', function () {
+    it('keeps the row locked until the state machine has committed its changes', function () {
+        $order = order('Working');
+        // Entering the target state is the last step of the transition.
+        Trace::on('entry Completed', function () use ($order, &$lockedAtLastStep) {
+            $lockedAtLastStep = lockFromOtherConnection($order);
+        });
+
+        Finished::dispatchOrFail($order);
+
+        expect($lockedAtLastStep)->toBeFalse();
+    });
+
+    it('releases the row lock before processing side effects', function () {
         $order = order('Working');
         $event = Finished::make($order);
         $event->deferSideEffect(function () use ($order, &$lockedDuringSideEffects) {
@@ -160,8 +172,7 @@ describe('row locks', function () {
 
         $event->dispatchToStateOrFail();
 
-        expect($lockedDuringSideEffects)->toBeFalse()
-            ->and(lockFromOtherConnection($order))->toBeTrue();
+        expect($lockedDuringSideEffects)->toBeTrue();
     });
 
     it('releases the row lock when handling an event fails', function () {
@@ -176,12 +187,11 @@ describe('row locks', function () {
 
     it('lets other connections read the row without locking while an event is handled', function () {
         $order = order('Working');
-        $event = Finished::make($order);
-        $event->deferSideEffect(function () use ($order, &$readState) {
+        Trace::on('entry Completed', function () use ($order, &$readState) {
             $readState = DB::connection('other')->table('orders')->where('id', $order->id)->value('state');
         });
 
-        $event->dispatchToStateOrFail();
+        Finished::dispatchOrFail($order);
 
         expect($readState)->toBe('Working');
     });

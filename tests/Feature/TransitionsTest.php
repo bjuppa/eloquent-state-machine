@@ -7,6 +7,7 @@ use Bjuppa\EloquentStateMachine\Tests\Fixtures\Events\Paused;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\Events\Reset;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\Events\Restarted;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\Events\Resumed;
+use Bjuppa\EloquentStateMachine\Tests\Fixtures\Events\Rewound;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\Events\Started;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\Events\Transitioned;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\States\Completed;
@@ -153,6 +154,56 @@ it('exits and re-enters a composite state when a transition goes via its superst
         ]);
 });
 
+describe('transitions to a superstate of the source', function () {
+    it('performs default entry into the superstate without exiting it', function (string $target, array $trace) {
+        $order = order('Working');
+
+        Transitioned::dispatchOrFail($order, $target);
+
+        expect(Trace::$log)->toBe([...$trace, 'side effect Transitioned']);
+    })->with([
+        'parent' => [Processing::class, [
+            'exit Working',
+            'actions Transitioned',
+            'entry Working',
+        ]],
+        'grandparent' => [Open::class, [
+            'exit Working',
+            'exit Processing',
+            'actions Transitioned',
+            'entry Pending',
+        ]],
+        'root' => [OrderStateMachine::class, [
+            'exit Working',
+            'exit Processing',
+            'exit Open',
+            'actions Transitioned',
+            'entry Open',
+            'entry Pending',
+        ]],
+    ]);
+
+    it('restarts from the default substate when a superstate transitions to itself', function () {
+        $order = order('Paused');
+
+        Rewound::dispatchOrFail($order);
+
+        expect($order->state)->toBe('Working')
+            ->and(Trace::$log)->toBe([
+                'exit Paused',
+                'actions Rewound',
+                'entry Working',
+                'side effect Rewound',
+            ]);
+    });
+
+    it('exits and re-enters the superstate when the transition goes via its parent', function () {
+        Transitioned::dispatchOrFail(order('Working'), Processing::class, Open::class);
+
+        expect(Trace::$log)->toContain('exit Processing', 'entry Processing');
+    });
+});
+
 describe('invalid transitions', function () {
     it('rejects a transition to a state in another state machine', function () {
         Transitioned::dispatchOrFail(order('Working'), Stray::class);
@@ -174,14 +225,7 @@ describe('invalid transitions', function () {
         expect($order->state)->toBe('Working');
     });
 
-    it('rejects a transition to the source state itself without a via state', function () {
+    it('rejects a transition from a simple state to itself without a via state', function () {
         Transitioned::dispatchOrFail(order('Working'), Working::class);
-    })->throws(InvalidTransitionException::class)
-        ->skip('Known bug: crashes with "Call to a member function defaultEntry() on null"');
-
-    it('rejects a transition to a superstate of the source without a via state', function (string $target) {
-        Transitioned::dispatchOrFail(order('Working'), $target);
-    })->with([Processing::class, Open::class, OrderStateMachine::class])
-        ->throws(InvalidTransitionException::class)
-        ->skip('Known bug: crashes with "Call to a member function defaultEntry() on null"');
+    })->throws(InvalidTransitionException::class, 'use transitionToSelf()');
 });
