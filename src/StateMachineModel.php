@@ -2,11 +2,17 @@
 
 namespace Bjuppa\EloquentStateMachine;
 
+use Bjuppa\EloquentStateMachine\Eloquent\HasState;
 use Closure;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Eloquent\Concerns\HasAttributes;
+use Illuminate\Database\Eloquent\Concerns\HasRelationships;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * Make your model implement this interface, and also use the HasState trait:
- * @see \Bjuppa\EloquentStateMachine\Eloquent\HasState
+ *
+ * @see HasState
  */
 interface StateMachineModel
 {
@@ -20,7 +26,8 @@ interface StateMachineModel
      *
      * After determining the current state, call $this->makeState()
      * passing the desired classname and return it.
-     * @see \Bjuppa\EloquentStateMachine\Eloquent\HasState::makeState
+     *
+     * @see HasState::makeState
      *
      * @throws \Throwable
      */
@@ -28,37 +35,63 @@ interface StateMachineModel
 
     /**
      * This method is already implemented for you through the HasState trait.
+     *
      * @see Bjuppa\EloquentStateMachine\Eloquent\CanLockPessimistically
+     *
+     * @template TReturn
+     *
+     * @param  Closure(): TReturn  $callback
+     * @return TReturn
      */
     public function transactionWithRefreshForUpdate(Closure $callback);
 
     /**
      * The methods below are already provided by the Eloquent Model
-     * @see \Illuminate\Database\Eloquent\Model
+     *
+     * @see Model
      */
 
     /**
-     * @see \Illuminate\Database\Eloquent\Model::refresh
+     * @see Model::getConnection
+     *
+     * @return Connection
+     */
+    public function getConnection();
+
+    /**
+     * @see Model::refresh
+     *
+     * @return $this
      */
     public function refresh();
 
     /**
-     * @see \Illuminate\Database\Eloquent\Model::getKey
+     * @see Model::getKey
+     *
+     * @return int|string|null
      */
     public function getKey();
 
     /**
-     * @see \Illuminate\Database\Eloquent\Model::is
+     * @see Model::is
+     *
+     * @param  Model|null  $model
+     * @return bool
      */
     public function is($model);
 
     /**
-     * @see \Illuminate\Database\Eloquent\Concerns\HasAttributes::isDirty
+     * @see HasAttributes::isDirty
+     *
+     * @param  array<int, string>|string|null  $attributes
+     * @return bool
      */
     public function isDirty($attributes = null);
 
     /**
-     * @see \Illuminate\Database\Eloquent\Concerns\HasRelationships::unsetRelations
+     * @see HasRelationships::unsetRelations
+     *
+     * @return $this
      */
     public function unsetRelations();
 }

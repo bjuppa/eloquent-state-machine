@@ -2,8 +2,9 @@
 
 namespace Bjuppa\EloquentStateMachine\Support;
 
-use Bjuppa\EloquentStateMachine\StateEvent;
+use Bjuppa\EloquentStateMachine\CompositeState;
 use Bjuppa\EloquentStateMachine\SimpleState;
+use Bjuppa\EloquentStateMachine\StateEvent;
 use DomainException;
 
 trait HasDefaultSubState
@@ -14,9 +15,12 @@ trait HasDefaultSubState
      * Needed only when there is some transition ending in this composite state.
      *
      * Can be either
-     * @see \Bjuppa\EloquentStateMachine\SimpleState
+     *
+     * @see SimpleState
      * or
-     * @see \Bjuppa\EloquentStateMachine\CompositeState
+     * @see CompositeState
+     *
+     * @var class-string<State>
      */
     public static string $defaultStateClass;
 
@@ -33,14 +37,15 @@ trait HasDefaultSubState
      */
     public function defaultEntry(StateEvent $event): SimpleState
     {
-        if (!isset(static::$defaultStateClass)) {
-            throw new DomainException(get_class($this) . '::$defaultStateClass must be specified to handle default entry into the composite state');
+        if (! isset(static::$defaultStateClass)) {
+            throw new DomainException(get_class($this).'::$defaultStateClass must be specified to handle default entry into the composite state');
         }
-        if (!is_a(static::$defaultStateClass, State::class, true)) {
+        if (! is_a(static::$defaultStateClass, State::class, true)) {
             throw new DomainException(
-                get_class($this) . '::$defaultStateClass (' . static::$defaultStateClass . ') must be a ' . State::class
+                get_class($this).'::$defaultStateClass ('.static::$defaultStateClass.') must be a '.State::class
             );
         }
+
         return $this->transitionToState($event, static::$defaultStateClass);
     }
 }

@@ -3,6 +3,9 @@
 namespace Bjuppa\EloquentStateMachine\Eloquent;
 
 use Closure;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 
 trait CanLockPessimistically
 {
@@ -21,8 +24,10 @@ trait CanLockPessimistically
      * Execute a Closure within a transaction, after refreshing the model and
      * setting an update lock on the database row.
      *
-     * @param  \Closure  $callback
-     * @return mixed
+     * @template TReturn
+     *
+     * @param  Closure(): TReturn  $callback
+     * @return TReturn
      *
      * @throws \Throwable
      */
@@ -30,6 +35,7 @@ trait CanLockPessimistically
     {
         return $this->getConnection()->transaction(function () use ($callback) {
             $this->refreshForUpdate();
+
             return $callback();
         });
     }
@@ -37,7 +43,8 @@ trait CanLockPessimistically
     /**
      * Reload the current model without any relations and set update lock
      * on the database row for the current transaction.
-     * @see \Illuminate\Database\Eloquent\Model::refresh()
+     *
+     * @see Model::refresh()
      *
      * @return $this
      *
@@ -55,8 +62,10 @@ trait CanLockPessimistically
     /**
      * Execute a Closure, adding update locks to selected models.
      *
-     * @param  \Closure  $callback
-     * @return mixed
+     * @template TReturn
+     *
+     * @param  Closure(): TReturn  $callback
+     * @return TReturn
      *
      * @throws \Throwable
      */
@@ -68,8 +77,10 @@ trait CanLockPessimistically
     /**
      * Execute a Closure, adding shared locks to selected models.
      *
-     * @param  \Closure  $callback
-     * @return mixed
+     * @template TReturn
+     *
+     * @param  Closure(): TReturn  $callback
+     * @return TReturn
      *
      * @throws \Throwable
      */
@@ -81,9 +92,10 @@ trait CanLockPessimistically
     /**
      * Execute a Closure, adding locks to selected models.
      *
-     * @param bool $type
-     * @param  \Closure  $callback
-     * @return mixed
+     * @template TReturn
+     *
+     * @param  Closure(): TReturn  $callback
+     * @return TReturn
      *
      * @throws \Throwable
      */
@@ -101,9 +113,10 @@ trait CanLockPessimistically
 
     /**
      * Get a new query builder, having locking selects when applicable.
-     * @see \Illuminate\Database\Eloquent\Model::newModelQuery
      *
-     * @return \Illuminate\Database\Eloquent\Builder|static
+     * @see Model::newModelQuery
+     *
+     * @return Builder<static>
      */
     public function newModelQuery()
     {
@@ -117,9 +130,9 @@ trait CanLockPessimistically
     }
 
     /**
-     * @see \Illuminate\Database\Eloquent\Model::getConnection
+     * @see Model::getConnection
      *
-     * @return \Illuminate\Database\Connection
+     * @return Connection
      */
     abstract public function getConnection();
 }

@@ -2,8 +2,8 @@
 
 namespace Bjuppa\EloquentStateMachine;
 
-use Bjuppa\EloquentStateMachine\Support\Event;
 use Bjuppa\EloquentStateMachine\StateMachineModel as Model;
+use Bjuppa\EloquentStateMachine\Support\Event;
 
 /**
  * Extend this class to describe an event that the state machine should handle.
@@ -12,6 +12,8 @@ abstract class StateEvent extends Event
 {
     /**
      * Subclass' constructor may receive and store any additional payload data needed during event handling.
+     *
+     * @param  Model&\Illuminate\Database\Eloquent\Model  $model
      */
     public function __construct(Model $model)
     {
@@ -44,11 +46,11 @@ abstract class StateEvent extends Event
      * The model will be refreshed from storage and then manipulated by the state machine within a transaction.
      *
      * @return SimpleState|null The committed and verified state of the model after any successful transition,
-     * or null if the event had no handler and thus the model was left unmodified.
+     *                          or null if the event had no handler and thus the model was left unmodified.
      *
      * @throws \Throwable Except \Bjuppa\EloquentStateMachine\Exceptions\UnhandledEventException
      */
-    public static function dispatch(...$construct): ?SimpleState
+    public static function dispatch(mixed ...$construct): ?SimpleState
     {
         return static::make(...$construct)->dispatchToState();
     }
@@ -61,10 +63,10 @@ abstract class StateEvent extends Event
      * @return SimpleState The committed and verified state of the model after any transitions.
      *
      * @throws \Throwable If any part of the state machine throws an exception when handling the event,
-     * the transaction will be aborted, the model will be reset to the state it was before,
-     * and the exception will be re-thrown for you to handle.
+     *                    the transaction will be aborted, the model will be reset to the state it was before,
+     *                    and the exception will be re-thrown for you to handle.
      */
-    public static function dispatchOrFail(...$construct): SimpleState
+    public static function dispatchOrFail(mixed ...$construct): SimpleState
     {
         return static::make(...$construct)->dispatchToStateOrFail();
     }

@@ -3,6 +3,7 @@
 namespace Bjuppa\EloquentStateMachine;
 
 use Bjuppa\EloquentStateMachine\Exceptions\UnhandledEventException;
+use Bjuppa\EloquentStateMachine\Support\State;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -17,6 +18,14 @@ class FinalState extends SimpleState
         } else {
             $this->model = $model;
         }
+    }
+
+    /**
+     * @return non-empty-array<int, State>
+     */
+    public function branch(): array
+    {
+        return isset($this->superState) ? parent::branch() : [$this];
     }
 
     final public function dispatch(StateEvent $event): SimpleState

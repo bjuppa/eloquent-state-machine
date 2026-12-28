@@ -2,12 +2,12 @@
 
 namespace Bjuppa\EloquentStateMachine\Support;
 
-use Bjuppa\EloquentStateMachine\StateEvent;
 use Bjuppa\EloquentStateMachine\Exceptions\UnhandledEventException;
 use Bjuppa\EloquentStateMachine\SimpleState;
-use LogicException;
+use Bjuppa\EloquentStateMachine\StateEvent;
 use Illuminate\Database\Eloquent\Model;
 use InvalidArgumentException;
+use LogicException;
 
 abstract class State
 {
@@ -23,20 +23,20 @@ abstract class State
 
     public function defaultEntry(StateEvent $event): SimpleState
     {
-        throw new LogicException(get_class($this) . ' does not support default entry');
+        throw new LogicException(get_class($this).' does not support default entry');
     }
 
     /**
      * Handle event while staying in the current simple state.
      *
      * Evaluate guard conditions and manipulate $this->model in here.
-     * Put any side effects into the event object for processing after the transition is completed.
+     * Defer any side effects on the event object, for processing after the changes are committed.
      *
      * Return true if event has been handled to stop it from propagating.
      *
      * @throws \Throwable
      */
-    protected abstract function handleInternal(StateEvent $event): bool;
+    abstract protected function handleInternal(StateEvent $event): bool;
 
     /**
      * Handle event and transition into another state.
@@ -47,15 +47,15 @@ abstract class State
      *
      * @throws \Throwable
      */
-    protected abstract function handle(StateEvent $event): ?SimpleState;
+    abstract protected function handle(StateEvent $event): ?SimpleState;
 
     /**
      * Transition from the current state to another state.
      *
-     * @param $to Classname of the state to transition to.
-     * @param $via Optional classname of a common higher superstate to exit up to before entering again.
+     * @param  class-string<State>  $to  Classname of the state to transition to.
+     * @param  class-string<State>|null  $via  Optional classname of a common higher superstate to exit up to before entering again.
      */
-    protected function transitionToState(StateEvent $event, string $to, string $via = null): SimpleState
+    protected function transitionToState(StateEvent $event, string $to, ?string $via = null): SimpleState
     {
         return (new Transition($this, $to, $via))->execute($event);
     }
@@ -65,6 +65,11 @@ abstract class State
         return get_class($this) === get_class($state) && $this->model->is($state->model);
     }
 
+    /**
+     * This state and its superstates, innermost first.
+     *
+     * @return non-empty-array<int, State>
+     */
     public function branch(): array
     {
         return [$this];
@@ -72,20 +77,28 @@ abstract class State
 
     public function branchContains(string $state): bool
     {
-        if (!is_a($state, State::class, true)) {
+        if (! is_a($state, State::class, true)) {
             throw new InvalidArgumentException(
-                $state . ' is not a ' . State::class
+                $state.' is not a '.State::class
             );
         }
 
         return collect($this->branch())->contains(fn ($candidate) => $candidate instanceof $state);
     }
 
+    /**
+     * Make another state bound to the same model.
+     *
+     * @template TState of State
+     *
+     * @param  class-string<TState>  $state
+     * @return TState
+     */
     public function make(string $state): State
     {
-        if (!is_a($state, State::class, true)) {
+        if (! is_a($state, State::class, true)) {
             throw new InvalidArgumentException(
-                $state . ' is not a ' . State::class
+                $state.' is not a '.State::class
             );
         }
 
@@ -99,10 +112,12 @@ abstract class State
 
     protected function dispatchLocal(StateEvent $event): SimpleState
     {
-        return tap($this->handle($event), function ($state) use ($event) {
-            if (!$state) {
-                throw new UnhandledEventException($event);
-            }
-        });
+        $state = $this->handle($event);
+
+        if (! $state) {
+            throw new UnhandledEventException($event);
+        }
+
+        return $state;
     }
 }
