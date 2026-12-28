@@ -6,6 +6,7 @@ use Bjuppa\EloquentStateMachine\Tests\Fixtures\Order;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\States\Pending;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\Stray\Stray;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\Trace;
+use Illuminate\Support\Facades\DB;
 
 it('enters the initial state through default entry when a model is created', function () {
     $order = Order::create();
@@ -21,6 +22,23 @@ it('enters the initial state through default entry when a model is created', fun
 });
 
 it('rolls back the creation of the model when entering the initial state fails', function () {
+    Trace::failOn('entry Pending');
+
+    expect(fn () => Order::create())->toThrow(RuntimeException::class);
+    expect(Order::count())->toBe(0);
+});
+
+it('commits database work in the created event\'s actions together with the model', function () {
+    // The action stores a separate row, which commits or rolls back on its own account.
+    Trace::on('actions Created', fn () => DB::table('orders')->insert(['state' => 'Completed']));
+
+    Order::create();
+
+    expect(Order::pluck('state')->sort()->values()->all())->toBe(['Completed', 'Pending']);
+});
+
+it('rolls back database work in the created event\'s actions together with the model', function () {
+    Trace::on('actions Created', fn () => DB::table('orders')->insert(['state' => 'Completed']));
     Trace::failOn('entry Pending');
 
     expect(fn () => Order::create())->toThrow(RuntimeException::class);

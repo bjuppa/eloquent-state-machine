@@ -11,6 +11,12 @@ use LogicException;
  * In a handler for the "created" Eloquent event of your model,
  * statically call dispatch on your event class that extends this class.
  *
+ * The handler runs within the transaction that inserts the model, as models with the HasState trait
+ * always save in a transaction. So this event's actions and the entry actions of the initial states
+ * commit or roll back together with the model: put database work that must not exist without the
+ * model there. Deferred side effects wait until the model has been committed.
+ * A failing side effect can't undo the creation, but the exception still reaches the caller.
+ *
  * @see https://laravel.com/docs/eloquent#events-using-closures
  */
 abstract class ModelCreatedStateEvent extends StateEvent
