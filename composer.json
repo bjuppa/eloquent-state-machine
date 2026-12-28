@@ -42,7 +42,8 @@
         "test-coverage": "vendor/bin/pest --coverage",
         "lint": "vendor/bin/pint",
         "lint-check": "vendor/bin/pint --test",
-        "analyse": "vendor/bin/phpstan analyse"
+        "analyse": "vendor/bin/phpstan analyse",
+        "mutate": "vendor/bin/pest --mutate --everything --min=100"
     },
     "config": {
         "sort-packages": true,

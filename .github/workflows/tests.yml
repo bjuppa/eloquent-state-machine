@@ -113,6 +113,27 @@ jobs:
       - name: Run PHPStan
         run: vendor/bin/phpstan analyse --no-progress
 
+  mutation-testing:
+    name: Mutation testing
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: pdo_sqlite
+          coverage: pcov
+
+      - name: Install dependencies
+        run: composer update --prefer-dist --no-interaction --no-progress
+
+      # Every mutation of src must make a test fail. SQLite is enough: the
+      # driver-independent locking tests catch the locking mutations.
+      - name: Run mutation testing
+        run: vendor/bin/pest --mutate --everything --min=100 --ci
+
   code-style:
     name: Code style
     runs-on: ubuntu-latest
