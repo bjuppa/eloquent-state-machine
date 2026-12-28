@@ -4,6 +4,7 @@ namespace Bjuppa\EloquentStateMachine\Tests;
 
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\Trace;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Orchestra\Testbench\TestCase as Orchestra;
 
@@ -25,5 +26,16 @@ abstract class TestCase extends Orchestra
         });
 
         Trace::reset();
+    }
+
+    protected function tearDown(): void
+    {
+        // Close this test's connections now: a discarded application keeps them open until
+        // garbage collection, which can exhaust PostgreSQL's limit of 100 connections.
+        foreach (array_keys(DB::getConnections()) as $name) {
+            DB::disconnect($name);
+        }
+
+        parent::tearDown();
     }
 }
