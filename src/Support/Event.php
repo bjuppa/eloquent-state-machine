@@ -141,6 +141,8 @@ abstract class Event
     {
         $connection = $this->model->getConnection();
 
+        // afterCommit() already runs callbacks immediately outside a transaction, but it throws if the
+        // connection has no transaction manager, as with Eloquent through Capsule outside a Laravel app.
         if ($connection->transactionLevel() === 0) {
             $this->processSideEffects();
 
