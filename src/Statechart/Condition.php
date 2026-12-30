@@ -68,7 +68,7 @@ final readonly class Condition
             return $negated instanceof Expr\BooleanNot ? $negated->expr : new Expr\BooleanNot($negated);
         }
 
-        if ($expr instanceof Expr\BinaryOp\BooleanAnd) {
+        if ($expr instanceof Expr\BinaryOp\BooleanAnd || $expr instanceof Expr\BinaryOp\LogicalAnd) {
             $left = $this->simplify($expr->left, $event);
             $right = $this->simplify($expr->right, $event);
 
@@ -80,7 +80,7 @@ final readonly class Condition
             };
         }
 
-        if ($expr instanceof Expr\BinaryOp\BooleanOr) {
+        if ($expr instanceof Expr\BinaryOp\BooleanOr || $expr instanceof Expr\BinaryOp\LogicalOr) {
             $left = $this->simplify($expr->left, $event);
             $right = $this->simplify($expr->right, $event);
 

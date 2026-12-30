@@ -8,6 +8,7 @@ use Bjuppa\EloquentStateMachine\StateEvent;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\Events\Noted;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\Events\OrderEvent;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\Events\Paused as PausedEvent;
+use Bjuppa\EloquentStateMachine\Tests\Fixtures\Events\Reset;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\Events\Resumed;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\Misconfigured\NoDefaultState;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\Misconfigured\NonStateDefaultState;
@@ -127,6 +128,17 @@ abstract class ReadableState extends ReadableParentState
     protected function eitherGuard(StateEvent $event)
     {
         if ($event instanceof PausedEvent && ($this->a || $this->b)) {
+            return $this->transitionToState($event, Working::class);
+        }
+    }
+
+    protected function wordOperators(StateEvent $event)
+    {
+        if ($event instanceof PausedEvent and $this->a and ($this->b or $this->c)) {
+            return $this->transitionToState($event, Paused::class);
+        }
+
+        if ($event instanceof PausedEvent or $event instanceof Resumed) {
             return $this->transitionToState($event, Working::class);
         }
     }
@@ -418,12 +430,17 @@ abstract class ReadableInternalState extends SimpleState
             return false;
         }
 
-        return ($event instanceof Resumed && $this->a) || $this->more($event);
+        return ($event instanceof Resumed && $this->a or $this->isReset($event)) || $this->more($event);
     }
 
     private function unrelated(StateEvent $event): bool
     {
         return $this->b;
+    }
+
+    private function isReset(StateEvent $event): bool
+    {
+        return $event instanceof Reset;
     }
 
     private function more(StateEvent $event): bool
@@ -481,6 +498,11 @@ it('reads the events, guards and targets of transitions', function (string $meth
     'several events' => ['eitherEvent', ['Paused > Working', 'Resumed > Working']],
     'event or guard' => ['eventOrGuard', ['Paused > Working', 'any [$this->a] > Working']],
     'either guard' => ['eitherGuard', ['Paused [$this->a || $this->b] > Working']],
+    'and, or' => ['wordOperators', [
+        'Paused [$this->a && ($this->b || $this->c)] > Paused',
+        'Paused [!($this->a && ($this->b || $this->c))] > Working',
+        'Resumed > Working',
+    ]],
     'same event with and without guard' => ['sameEventTwice', ['Paused [$this->a] > Paused', 'Paused [!$this->a] > Working']],
     'parent class of an earlier event' => ['eventParentClass', ['Paused > Paused', 'OrderEvent > Working']],
     'constants' => ['constants', ['any [$this->a] > Paused', 'any [!$this->a] [$this->b || PHP_DEBUG] > Working',
@@ -573,6 +595,7 @@ it('reads which events are handled internally', function () {
     expect(readHandler('handleInternal', ReadableInternalState::class))->toBe([
         'Paused',
         'Resumed [!$this->unrelated($event)] [$this->a]',
+        'Reset [!$this->unrelated($event)]',
         'Noted [!$this->unrelated($event)]',
     ])->and(HandlerReader::read(ReadableInternalState::class, 'handleInternal')->warnings)->toBe([]);
 });

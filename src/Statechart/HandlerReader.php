@@ -198,7 +198,9 @@ final class HandlerReader
 
         $alternatives = match (true) {
             $expr instanceof Expr\Ternary => [$expr->cond, $expr->else],
-            $expr instanceof Expr\BinaryOp\Coalesce, $expr instanceof Expr\BinaryOp\BooleanOr => [$expr->left, $expr->right],
+            $expr instanceof Expr\BinaryOp\Coalesce,
+            $expr instanceof Expr\BinaryOp\BooleanOr,
+            $expr instanceof Expr\BinaryOp\LogicalOr => [$expr->left, $expr->right],
             default => [],
         };
 
