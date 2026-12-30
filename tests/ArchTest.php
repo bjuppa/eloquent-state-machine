@@ -7,12 +7,23 @@ arch('source code only depends on the illuminate packages it requires')
     ->expect('Bjuppa\EloquentStateMachine')
     ->toOnlyUse([
         'Bjuppa\EloquentStateMachine',
+        'Illuminate\Console',
         'Illuminate\Database',
         'Illuminate\Support',
+        'PhpParser',
+        'Symfony\Component\Console',
+        'class_basename',
         'collect',
         'tap',
     ])
     ->ignoring('Bjuppa\EloquentStateMachine\Tests');
+
+arch('only the statechart generator uses the suggested parser package')
+    ->expect('PhpParser')
+    ->toOnlyBeUsedIn([
+        'Bjuppa\EloquentStateMachine\Statechart',
+        'Bjuppa\EloquentStateMachine\Console',
+    ]);
 
 arch('exceptions are logic exceptions')
     ->expect('Bjuppa\EloquentStateMachine\Exceptions')

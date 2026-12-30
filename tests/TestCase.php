@@ -2,6 +2,7 @@
 
 namespace Bjuppa\EloquentStateMachine\Tests;
 
+use Bjuppa\EloquentStateMachine\StateMachineServiceProvider;
 use Bjuppa\EloquentStateMachine\Tests\Fixtures\Trace;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -10,6 +11,11 @@ use Orchestra\Testbench\TestCase as Orchestra;
 
 abstract class TestCase extends Orchestra
 {
+    protected function getPackageProviders($app): array
+    {
+        return [StateMachineServiceProvider::class];
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
