@@ -68,30 +68,39 @@ final readonly class Condition
             return $negated instanceof Expr\BooleanNot ? $negated->expr : new Expr\BooleanNot($negated);
         }
 
+        // PHP parses the and/or operators as other expressions than && and ||.
         if ($expr instanceof Expr\BinaryOp\BooleanAnd || $expr instanceof Expr\BinaryOp\LogicalAnd) {
-            $left = $this->simplify($expr->left, $event);
-            $right = $this->simplify($expr->right, $event);
-
-            return match (true) {
-                $left === false || $right === false => false,
-                $left === true => $right,
-                $right === true => $left,
-                default => new Expr\BinaryOp\BooleanAnd($left, $right),
-            };
+            return $this->combine($expr, $event, true);
         }
 
         if ($expr instanceof Expr\BinaryOp\BooleanOr || $expr instanceof Expr\BinaryOp\LogicalOr) {
-            $left = $this->simplify($expr->left, $event);
-            $right = $this->simplify($expr->right, $event);
-
-            return match (true) {
-                $left === true || $right === true => true,
-                $left === false => $right,
-                $right === false => $left,
-                default => new Expr\BinaryOp\BooleanOr($left, $right),
-            };
+            return $this->combine($expr, $event, false);
         }
 
         return $expr;
+    }
+
+    /**
+     * @param  bool  $neutral  The value that doesn't affect the result: true for "and", false for "or".
+     */
+    private function combine(Expr\BinaryOp $expr, ?string $event, bool $neutral): Expr|bool
+    {
+        $left = $this->simplify($expr->left, $event);
+        $right = $this->simplify($expr->right, $event);
+
+        if ($left === $neutral) {
+            return $right;
+        }
+
+        if ($right === $neutral) {
+            return $left;
+        }
+
+        // Any other known value decides the result.
+        if (is_bool($left) || is_bool($right)) {
+            return ! $neutral;
+        }
+
+        return $neutral ? new Expr\BinaryOp\BooleanAnd($left, $right) : new Expr\BinaryOp\BooleanOr($left, $right);
     }
 }
