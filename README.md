@@ -85,6 +85,26 @@ Any other transition through a superstate named in the code is marked *via* that
 Some code can't be read, for example a transition to a state named by a variable, or one within `switch`, a loop,
 `try` or a closure. The command prints a warning for each of those it finds, as they are missing from the chart.
 
+### Mutation testing
+
+Run mutation testing before merging changes to `src`. Every mutation must make a test fail:
+
+```bash
+composer mutate
+```
+
+It takes several minutes and needs a coverage driver: PCOV, or Xdebug with `XDEBUG_MODE=coverage`.
+With [Laravel Herd](https://herd.laravel.com) on an Apple silicon Mac, you can load its bundled Xdebug for just this run:
+
+```bash
+XDEBUG_MODE=coverage "$HOME/Library/Application Support/Herd/bin/php85" \
+  -d zend_extension=/Applications/Herd.app/Contents/Resources/xdebug/xdebug-85-arm64.so \
+  -d memory_limit=2G \
+  vendor/bin/pest --mutate --everything --min=100
+```
+
+CI doesn't run it on pushes or pull requests. To run it there, start the "Tests" workflow by hand on the branch.
+
 ### Security
 
 If you discover any security related issues, please email nilsved@gmail.com instead of using the issue tracker.
