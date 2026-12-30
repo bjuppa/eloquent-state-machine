@@ -76,11 +76,7 @@ final class MermaidFormatter
 
     private function arrow(Statechart $chart, string $from, ChartTransition $transition, string $anyEvent): string
     {
-        $label = $this->label($transition, $anyEvent);
-
-        if ($transition->via) {
-            $label .= ' (via '.$chart->name($transition->via).')';
-        }
+        $label = $this->label($transition, $anyEvent).$chart->pathNote($transition);
 
         // @pest-mutate-ignore: RemoveStringCast
         return '    '.$from.' --> '.$this->id($chart, (string) $transition->to).($label === '' ? '' : ': '.$label);
@@ -100,8 +96,10 @@ final class MermaidFormatter
     private function label(ChartTransition $transition, string $anyEvent): string
     {
         $event = $transition->event ? class_basename($transition->event) : $anyEvent;
+        // Space is limited in a diagram, and guards are mostly about the model.
+        $guard = str_replace(['$this->model->', '$this->'], '', $transition->guard());
         // Characters with a meaning to Mermaid, or to HTML, are written as entity codes.
-        $guard = preg_replace_callback('/[#;:<]/', fn (array $match) => '#'.ord($match[0]).';', $transition->guard());
+        $guard = preg_replace_callback('/[#;:<]/', fn (array $match) => '#'.ord($match[0]).';', $guard);
 
         return trim($event.($guard ? ' ['.$guard.']' : ''));
     }

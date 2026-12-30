@@ -49,6 +49,25 @@ final readonly class Statechart
     }
 
     /**
+     * What to add to a transition when its source and target don't tell which states are exited.
+     */
+    public function pathNote(ChartTransition $transition): string
+    {
+        $isSelf = $transition->from === $transition->to;
+
+        // Exiting and entering again is what an arrow from a state to itself means.
+        if ($isSelf && $transition->via === $this->states[$transition->from]) {
+            return '';
+        }
+
+        if ($transition->via) {
+            return ' (via '.$this->name($transition->via).')';
+        }
+
+        return $isSelf ? ' (without exit)' : '';
+    }
+
+    /**
      * The short name of a state, or its full name if another state has the same short name.
      *
      * @param  class-string<State>  $state

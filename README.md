@@ -78,6 +78,10 @@ The chart contains the states that can be reached from the root state through de
 Events and guards are read from `if`, `match`, `?:` and early returns in `handle()`, `handleInternal()` and
 `defaultEntry()`, and in other methods of the state that those pass the event on to.
 
+Guards are shortened in the diagram: `$this->model->approved` becomes `approved`. The table has the full code.
+A transition from a state to itself exits and enters that state again, unless marked *without exit*.
+Any other transition through a superstate named in the code is marked *via* that state.
+
 Some code can't be read, for example a transition to a state named by a variable, or one within `switch`, a loop,
 `try` or a closure. The command prints a warning for each of those it finds, as they are missing from the chart.
 

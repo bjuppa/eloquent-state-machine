@@ -119,10 +119,10 @@ describe('formatting', function () {
             OrderStateMachine --> Cancelled: Cancelled
             Open --> Pending: Reset
             Cancelled --> [*]: Purged
-            Pending --> Processing: Started [$this->model->approved]
-            Processing --> Processing: Rewound
+            Pending --> Processing: Started [approved]
+            Processing --> Processing: Rewound (without exit)
             Working --> Paused: Paused
-            Working --> Working: Restarted (via Processing)
+            Working --> Working: Restarted
             Working --> Completed: Finished
             Paused --> Working: Resumed
             Paused --> Working: Restarted (via Open)
@@ -157,9 +157,9 @@ describe('formatting', function () {
         | Open | Reset |  | Pending |
         | Cancelled | Purged |  | FinalState |
         | Pending | Started | `$this->model->approved` | Processing |
-        | Processing | Rewound |  | Processing |
+        | Processing | Rewound |  | Processing (without exit) |
         | Working | Paused |  | Paused |
-        | Working | Restarted |  | Working (via Processing) |
+        | Working | Restarted |  | Working |
         | Working | Finished |  | Completed |
         | Paused | Resumed |  | Working |
         | Paused | Restarted |  | Working (via Open) |
@@ -190,6 +190,32 @@ describe('formatting', function () {
             ->and((new TableFormatter)->format($chart))
             ->toContain("    - UnreadableEnd (final)\n")
             ->toContain('| Open | *any event* | `$a < 1 \|\| A::B && \'#;\'` | UnreadableEnd |'."\n");
+    });
+
+    it('tells which states are exited when that is not clear from the source and target', function (string $to, ?string $via, string $note) {
+        $transition = new ChartTransition(Processing::class, $to, Noted::class, [], $via);
+        $chart = chart(
+            [OrderStateMachine::class => null, Open::class => OrderStateMachine::class, Processing::class => Open::class, Pending::class => Open::class],
+            transitions: [$transition]
+        );
+
+        expect((new MermaidFormatter)->format($chart))->toContain('Processing --> '.class_basename($to).': Noted'.$note."\n")
+            ->and((new TableFormatter)->format($chart))->toContain('| '.class_basename($to).$note." |\n");
+    })->with([
+        'to itself through its superstate' => [Processing::class, Open::class, ''],
+        'to itself through a higher superstate' => [Processing::class, OrderStateMachine::class, ' (via OrderStateMachine)'],
+        'to itself while staying entered' => [Processing::class, null, ' (without exit)'],
+        'to another state' => [Pending::class, null, ''],
+        'to another state through the superstate' => [Pending::class, Open::class, ' (via Open)'],
+    ]);
+
+    it('shortens guards in the diagram only', function () {
+        $chart = chart([OrderStateMachine::class => null, Open::class => OrderStateMachine::class], transitions: [
+            new ChartTransition(OrderStateMachine::class, Open::class, Noted::class, ['$this->model->isOpen()', '$this->allows($event->user)']),
+        ]);
+
+        expect((new MermaidFormatter)->format($chart))->toContain("Noted [isOpen() && allows(\$event->user)]\n")
+            ->and((new TableFormatter)->format($chart))->toContain('`$this->model->isOpen() && $this->allows($event->user)`');
     });
 
     it('uses full names for states with the same short name', function () {

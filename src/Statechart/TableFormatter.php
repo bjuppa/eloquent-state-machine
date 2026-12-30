@@ -56,7 +56,7 @@ final class TableFormatter
             $chart->name($transition->from),
             $transition->event ? class_basename($transition->event) : $anyEvent,
             $transition->guards ? '`'.str_replace('|', '\|', $transition->guard()).'`' : '',
-            $to.($transition->via ? ' (via '.$chart->name($transition->via).')' : ''),
+            $to.$chart->pathNote($transition),
         ]).' |';
     }
 }
