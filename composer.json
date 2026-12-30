@@ -18,14 +18,19 @@
     ],
     "require": {
         "php": "^8.3",
+        "illuminate/console": "^11.0 || ^12.0 || ^13.0",
         "illuminate/database": "^11.0 || ^12.0 || ^13.0",
         "illuminate/support": "^11.0 || ^12.0 || ^13.0"
     },
     "require-dev": {
         "laravel/pint": "^1.33",
+        "nikic/php-parser": "^5.3",
         "orchestra/testbench": "^10.0 || ^11.0",
         "pestphp/pest": "^4.0 || ^5.0",
         "phpstan/phpstan": "^2.4"
+    },
+    "suggest": {
+        "nikic/php-parser": "Needed to generate statecharts with the state-machine:chart command (^5.3)"
     },
     "autoload": {
         "psr-4": {
@@ -37,13 +42,23 @@
             "Bjuppa\\EloquentStateMachine\\Tests\\": "tests"
         }
     },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Bjuppa\\EloquentStateMachine\\StateMachineServiceProvider"
+            ]
+        }
+    },
     "scripts": {
         "test": "vendor/bin/pest",
         "test-coverage": "vendor/bin/pest --coverage",
         "lint": "vendor/bin/pint",
         "lint-check": "vendor/bin/pint --test",
         "analyse": "vendor/bin/phpstan analyse",
-        "mutate": "vendor/bin/pest --mutate --everything --min=100"
+        "mutate": [
+            "Composer\\Config::disableProcessTimeout",
+            "vendor/bin/pest --mutate --everything --min=100"
+        ]
     },
     "config": {
         "sort-packages": true,

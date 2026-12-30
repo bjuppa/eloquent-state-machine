@@ -51,6 +51,60 @@ or action.
 **Everything** related to a specific state in the chart is coded directly into distinct methods of that state's
 PHP class.
 
+### Generating a statechart
+
+The `state-machine:chart` Artisan command draws the statechart of an existing state machine by reading its code,
+without running it. It needs a parser, which you can install as a development dependency:
+
+```bash
+composer require --dev nikic/php-parser
+```
+
+Pass the class name of your root state:
+
+```bash
+php artisan state-machine:chart App/States/OrderStateMachine --output=docs/order-states.md
+```
+
+| Option | Description |
+| --- | --- |
+| `--format=markdown` | A [Mermaid](https://mermaid.js.org/syntax/stateDiagram.html) diagram, which GitHub renders, followed by the same information as text. This is the default. |
+| `--format=mermaid` | Only the source of the Mermaid diagram. |
+| `--format=table` | Only the text: a list of states and a table of transitions, which can be read by a screen reader. |
+| `--output=FILE` | Write to a file instead of printing the chart. |
+| `--check` | Don't write to the output file, but fail if it is not up to date. Useful in CI. |
+
+The chart contains the states that can be reached from the root state through default entries and transitions.
+Events and guards are read from `if`, `match`, `?:` and early returns in `handle()`, `handleInternal()` and
+`defaultEntry()`, and in other methods of the state that those pass the event on to.
+
+Guards are shortened in the diagram: `$this->model->approved` becomes `approved`. The table has the full code.
+A transition from a state to itself exits and enters that state again, unless marked *without exit*.
+Any other transition through a superstate named in the code is marked *via* that state.
+
+Some code can't be read, for example a transition to a state named by a variable, or one within `switch`, a loop,
+`try` or a closure. The command prints a warning for each of those it finds, as they are missing from the chart.
+
+### Mutation testing
+
+Run mutation testing before merging changes to `src`. Every mutation must make a test fail:
+
+```bash
+composer mutate
+```
+
+It takes several minutes and needs a coverage driver: PCOV, or Xdebug with `XDEBUG_MODE=coverage`.
+With [Laravel Herd](https://herd.laravel.com) on an Apple silicon Mac, you can load its bundled Xdebug for just this run:
+
+```bash
+XDEBUG_MODE=coverage "$HOME/Library/Application Support/Herd/bin/php85" \
+  -d zend_extension=/Applications/Herd.app/Contents/Resources/xdebug/xdebug-85-arm64.so \
+  -d memory_limit=2G \
+  vendor/bin/pest --mutate --everything --min=100
+```
+
+CI doesn't run it on pushes or pull requests. To run it there, start the "Tests" workflow by hand on the branch.
+
 ### Security
 
 If you discover any security related issues, please email nilsved@gmail.com instead of using the issue tracker.

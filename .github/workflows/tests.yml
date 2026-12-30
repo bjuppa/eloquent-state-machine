@@ -115,6 +115,9 @@ jobs:
 
   mutation-testing:
     name: Mutation testing
+    # Slow, so it's run locally before merging, and here only when the
+    # workflow is started by hand.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
 
     steps:
