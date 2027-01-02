@@ -9,6 +9,8 @@ class StateMachineServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
-        $this->commands([StatechartCommand::class]);
+        if ($this->app->runningInConsole()) {
+            $this->commands([StatechartCommand::class]);
+        }
     }
 }
